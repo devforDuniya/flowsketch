@@ -12,15 +12,19 @@ function renderAt(path: string) {
 }
 
 describe('AppRoutes', () => {
-  it('shows the landing page with an "Open editor" link at /', async () => {
+  it('shows the landing page with "Open editor" links at /', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'FlowSketch' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open editor' })).toHaveAttribute('href', '/editor');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Sketch flows/ }),
+    ).toBeInTheDocument();
+    for (const link of screen.getAllByRole('link', { name: 'Open editor' })) {
+      expect(link).toHaveAttribute('href', '/editor');
+    }
   });
 
   it('shows the editor at /editor', async () => {
     renderAt('/editor');
-    expect(await screen.findByRole('heading', { name: 'Editor' })).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'Diagram canvas' })).toBeInTheDocument();
   });
 
   it('shows a not-found page for unknown paths', async () => {

@@ -26,12 +26,53 @@ test.describe('studio', () => {
     await page.keyboard.press('Escape'); // clear the selection: play from the real entry point
 
     await page.getByRole('button', { name: 'Play flow' }).click();
-    const particle = page.getByTestId('flow-particle').first();
-    await expect(particle).toBeVisible();
-    // Poll rather than sample twice: robust to slow frames under parallel load.
-    const head = particle.locator('circle').last();
-    const start = await head.getAttribute('cx');
-    await expect.poll(() => head.getAttribute('cx'), { timeout: 2000 }).not.toBe(start);
+    await expect(page.getByTestId('flow-particle').first()).toBeVisible();
+    // Measure motion inside the page, tracking one particle by its edge id
+    // across a few animation frames. Particles come and go (there's a pause at
+    // every node, and none once the flow ends), so sampling "the first
+    // particle" twice from the test can race against the animation.
+    const moved = await page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const heads = () =>
+            new Map(
+              [...document.querySelectorAll('[data-flow-edge]')].flatMap((group) => {
+                const head = group.querySelector('[data-testid="flow-particle"] circle:last-child');
+                return head
+                  ? [
+                      [
+                        group.getAttribute('data-flow-edge'),
+                        `${head.getAttribute('cx')},${head.getAttribute('cy')}`,
+                      ] as const,
+                    ]
+                  : [];
+              }),
+            );
+          // Take a snapshot whenever a particle is in flight, compare it three
+          // frames later, and retry through the pauses between edges.
+          const deadline = performance.now() + 4000;
+          let before = new Map<string | null, string>();
+          let frames = 0;
+          const tick = () => {
+            const now = heads();
+            if (before.size === 0) {
+              before = now;
+              frames = 0;
+            } else if (++frames >= 3) {
+              if ([...before].some(([edge, at]) => now.has(edge) && now.get(edge) !== at)) {
+                resolve(true);
+                return;
+              }
+              before = now;
+              frames = 0;
+            }
+            if (performance.now() > deadline) resolve(false);
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+    expect(moved).toBe(true);
 
     await expect(page.getByTestId('flow-overlay')).toBeHidden({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: 'Play flow' })).toBeVisible();

@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.ts';
 
 test('landing page links to the editor, and /editor survives a reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Open editor' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Open editor' }).first().click();
   await expect(page).toHaveURL(/\/editor$/);
   await expect(page.getByTestId('canvas')).toBeVisible();
 

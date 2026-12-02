@@ -134,6 +134,13 @@ export function countCrossings(
  * neighbours keep their relative order.
  */
 function orderLayers(layers: Id[][], edges: readonly DirectedEdge[], sweeps: number): void {
+  // Back edges are routed as loops around the far side of the layers (the
+  // bottom in LR, the right in TB). Biasing the nodes that start such a loop
+  // toward that side of their layer keeps the loop from cutting through
+  // their siblings. A tiny bias only breaks ties; it never overrides a real
+  // barycenter difference.
+  const loopSources = new Set(edges.filter((e) => e.reversed).map((e) => e.to));
+  const LOOP_BIAS = 1e-3;
   const predecessors = new Map<Id, Id[]>();
   const successors = new Map<Id, Id[]>();
   for (const { from, to } of edges) {
@@ -147,10 +154,9 @@ function orderLayers(layers: Id[][], edges: readonly DirectedEdge[], sweeps: num
       const positions = (neighbours.get(id) ?? [])
         .map((n) => index.get(n))
         .filter((p) => p !== undefined);
-      key.set(
-        id,
-        positions.length > 0 ? positions.reduce((a, b) => a + b, 0) / positions.length : i,
-      );
+      const barycenter =
+        positions.length > 0 ? positions.reduce((a, b) => a + b, 0) / positions.length : i;
+      key.set(id, barycenter + (loopSources.has(id) ? LOOP_BIAS : 0));
     });
     layer.sort((a, b) => (key.get(a) ?? 0) - (key.get(b) ?? 0));
   };
