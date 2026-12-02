@@ -16,6 +16,21 @@ if (!('ResizeObserver' in globalThis)) {
   });
 }
 
+if (!('IntersectionObserver' in globalThis)) {
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    value: class IntersectionObserverStub {
+      readonly root = null;
+      readonly rootMargin = '0px';
+      readonly thresholds = [0];
+      observe = noop;
+      unobserve = noop;
+      disconnect = noop;
+      takeRecords = () => [];
+    },
+  });
+}
+
 const pointerCaptureStubs = {
   setPointerCapture: noop,
   releasePointerCapture: noop,
