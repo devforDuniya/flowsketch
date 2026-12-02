@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTypingTarget } from './isTypingTarget';
+import { isInteractiveControl, isTypingTarget } from './isTypingTarget';
 
 describe('isTypingTarget', () => {
   it('is true for text inputs, textareas and selects', () => {
@@ -32,5 +32,25 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(document.createElement('button'))).toBe(false);
     expect(isTypingTarget(document.body)).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe('isInteractiveControl', () => {
+  it('is true for buttons, links and elements inside them', () => {
+    const button = document.createElement('button');
+    const icon = document.createElement('span');
+    button.append(icon);
+    const link = document.createElement('a');
+    link.href = '/';
+    expect(isInteractiveControl(button)).toBe(true);
+    expect(isInteractiveControl(icon)).toBe(true);
+    expect(isInteractiveControl(link)).toBe(true);
+  });
+
+  it('is false for plain elements and SVG nodes', () => {
+    expect(isInteractiveControl(document.body)).toBe(false);
+    expect(isInteractiveControl(document.createElementNS('http://www.w3.org/2000/svg', 'g'))).toBe(
+      false,
+    );
   });
 });

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { isTypingTarget } from '../../lib/isTypingTarget';
+import { isInteractiveControl, isTypingTarget } from '../../lib/isTypingTarget';
 import { uiStore } from '../../store/uiStore';
 import {
+  renameSelectedNode,
   deleteSelection,
   duplicateSelection,
   nudgeSelection,
@@ -36,6 +37,9 @@ export function handleShortcut(event: KeyboardEvent): boolean {
     case 'Escape':
       uiStore.getState().clearSelection();
       return true;
+    case 'Enter':
+    case 'F2':
+      return renameSelectedNode();
     case 'ArrowLeft':
       return nudgeSelection(-step, 0);
     case 'ArrowRight':
@@ -67,6 +71,9 @@ export function useEditorShortcuts(): void {
       if (event.defaultPrevented || isTypingTarget(event.target)) return;
       const { shortcutsOpen, editingNodeId } = uiStore.getState();
       if (shortcutsOpen || editingNodeId !== null) return;
+      // Enter and Space activate a focused button or link; leave them be.
+      if ((event.key === 'Enter' || event.key === ' ') && isInteractiveControl(event.target))
+        return;
       if (handleShortcut(event)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);

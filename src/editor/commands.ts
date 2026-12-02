@@ -53,3 +53,13 @@ export function redo(): boolean {
   uiStore.getState().pruneSelection(documentStore.getState().doc);
   return true;
 }
+
+/** Opens the inline label editor when exactly one node is selected (Enter / F2). */
+export function renameSelectedNode(): boolean {
+  const { selectedNodeIds, startEditing } = uiStore.getState();
+  if (selectedNodeIds.size !== 1) return false;
+  const [id] = selectedNodeIds;
+  if (id === undefined || !(id in documentStore.getState().doc.nodes)) return false;
+  startEditing(id);
+  return true;
+}

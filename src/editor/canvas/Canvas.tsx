@@ -59,6 +59,7 @@ export function Canvas() {
       ref={svgRef}
       data-testid="canvas"
       aria-label="Diagram canvas"
+      aria-describedby="canvas-help"
       className={`block h-full w-full touch-none select-none ${cursor}`}
       onPointerDown={onPointerDown}
       onMouseDown={onMouseDown}

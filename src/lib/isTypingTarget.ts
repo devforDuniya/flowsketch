@@ -15,3 +15,17 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   }
   return false;
 }
+
+/**
+ * HTML controls that Space/Enter activate (buttons, links, form fields).
+ * Editor shortcuts on those keys must stand aside for them; SVG nodes are
+ * not HTML elements, so they're never matched.
+ */
+export function isInteractiveControl(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.closest(
+      'button, a[href], summary, input, select, textarea, [contenteditable="true"]',
+    ) !== null
+  );
+}
