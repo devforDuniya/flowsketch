@@ -1,4 +1,11 @@
-import { applyPatches, enablePatches, freeze, produceWithPatches, type Draft } from 'immer';
+import {
+  applyPatches,
+  enablePatches,
+  freeze,
+  produce,
+  produceWithPatches,
+  type Draft,
+} from 'immer';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import type { PortSide } from '../geometry/bezier';
@@ -13,7 +20,7 @@ import {
 } from '../model/doc';
 import type { PaletteColor } from '../model/palette';
 import type { DiagramDoc, DiagramNode, Id, Shape } from '../model/types';
-import { pushEntry, type HistoryEntry } from './history';
+import { diffDocuments, pushEntry, type HistoryEntry } from './history';
 
 enablePatches();
 
@@ -43,6 +50,12 @@ export interface DocumentState {
   past: HistoryEntry[];
   /** Redo stack; the next step to redo is last. */
   future: HistoryEntry[];
+  /**
+   * The document as it was when the current gesture began, or null when no
+   * gesture is in progress. While set, edits update `doc` without recording
+   * history; commitTransaction turns the net change into one undo step.
+   */
+  transactionBase: DiagramDoc | null;
 }
 
 export interface DocumentActions {
@@ -60,8 +73,16 @@ export interface DocumentActions {
   deleteElements: (selection: { nodeIds?: readonly Id[]; edgeIds?: readonly Id[] }) => void;
   /** Copies nodes (offset diagonally) and the edges between them. Returns the new node ids. */
   duplicateNodes: (ids: readonly Id[], offset?: number) => Id[];
+  /** Swaps in a whole new document as one undo step (JSON import). */
+  replaceDocument: (doc: DiagramDoc) => void;
   /** Loads a document without an undo step and clears history (app start, restore). */
   loadDocument: (doc: DiagramDoc) => void;
+  /** Starts a gesture (e.g. pointerdown on a node). Ignored if one is already running. */
+  beginTransaction: () => void;
+  /** Ends the gesture, recording its net change as a single undo step (if anything changed). */
+  commitTransaction: () => void;
+  /** Ends the gesture and restores the document to how it was when it began (e.g. Escape). */
+  cancelTransaction: () => void;
   undo: () => void;
   redo: () => void;
 }
@@ -86,7 +107,14 @@ export function createDocumentStore({
      * inverse patches; a recipe that changes nothing adds no undo step.
      */
     function change(recipe: (draft: Draft<DiagramDoc>) => void): void {
-      const [next, patches, inversePatches] = produceWithPatches(get().doc, recipe);
+      const { doc, transactionBase } = get();
+      if (transactionBase) {
+        // Mid-gesture: skip patch generation entirely; commit diffs once at the end.
+        const next = produce(doc, recipe);
+        if (next !== doc) set({ doc: next });
+        return;
+      }
+      const [next, patches, inversePatches] = produceWithPatches(doc, recipe);
       if (patches.length === 0) return;
       set((state) => ({
         doc: next,
@@ -99,6 +127,7 @@ export function createDocumentStore({
       doc: freeze(initialDoc, true),
       past: [],
       future: [],
+      transactionBase: null,
 
       addNode({ center, label = DEFAULT_NODE_LABEL, shape = 'rounded', fill = 'white', size }) {
         const id = createId();
@@ -213,12 +242,49 @@ export function createDocumentStore({
         return [...copies.values()];
       },
 
-      loadDocument(doc) {
-        set({ doc: freeze(doc, true), past: [], future: [] });
+      replaceDocument(next) {
+        const { doc, transactionBase } = get();
+        if (transactionBase) return;
+        const entry = diffDocuments(doc, next);
+        if (!entry) return;
+        set((state) => ({
+          doc: freeze(next, true),
+          past: pushEntry(state.past, entry),
+          future: [],
+        }));
       },
 
+      loadDocument(doc) {
+        set({ doc: freeze(doc, true), past: [], future: [], transactionBase: null });
+      },
+
+      beginTransaction() {
+        if (get().transactionBase) return;
+        set({ transactionBase: get().doc });
+      },
+
+      commitTransaction() {
+        const { transactionBase: base, doc } = get();
+        if (!base) return;
+        const entry = diffDocuments(base, doc);
+        set((state) =>
+          entry
+            ? { transactionBase: null, past: pushEntry(state.past, entry), future: [] }
+            : { transactionBase: null },
+        );
+      },
+
+      cancelTransaction() {
+        const base = get().transactionBase;
+        if (!base) return;
+        set({ doc: base, transactionBase: null });
+      },
+
+      // Undo/redo are ignored mid-gesture: the stacks describe committed
+      // documents, and applying patches under a live drag would corrupt it.
       undo() {
-        const { past, future, doc } = get();
+        const { past, future, doc, transactionBase } = get();
+        if (transactionBase) return;
         const entry = past.at(-1);
         if (!entry) return;
         set({
@@ -229,7 +295,8 @@ export function createDocumentStore({
       },
 
       redo() {
-        const { past, future, doc } = get();
+        const { past, future, doc, transactionBase } = get();
+        if (transactionBase) return;
         const entry = future.at(-1);
         if (!entry) return;
         set({
@@ -251,5 +318,7 @@ export function useDocumentStore<T>(selector: (state: DocumentStore) => T): T {
   return useStore(documentStore, selector);
 }
 
-export const selectCanUndo = (state: DocumentState): boolean => state.past.length > 0;
-export const selectCanRedo = (state: DocumentState): boolean => state.future.length > 0;
+export const selectCanUndo = (state: DocumentState): boolean =>
+  state.transactionBase === null && state.past.length > 0;
+export const selectCanRedo = (state: DocumentState): boolean =>
+  state.transactionBase === null && state.future.length > 0;
