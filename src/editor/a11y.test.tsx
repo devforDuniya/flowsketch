@@ -105,6 +105,12 @@ describe('screen reader support', () => {
     expect(announcer).toHaveTextContent('Nothing selected');
   });
 
+  it('exposes the canvas as a group so its nodes stay in the accessibility tree', () => {
+    setup();
+    const canvas = screen.getByRole('group', { name: 'Diagram canvas' });
+    expect(canvas).toContainElement(screen.getByRole('button', { name: 'Node: First' }));
+  });
+
   it('describes how to use the canvas', () => {
     setup();
     expect(screen.getByTestId('canvas')).toHaveAccessibleDescription(/Tab moves between nodes/);

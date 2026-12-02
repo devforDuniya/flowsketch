@@ -58,6 +58,9 @@ export function Canvas() {
     <svg
       ref={svgRef}
       data-testid="canvas"
+      // An <svg> with a label defaults to role="img", whose children are
+      // presentational; screen readers would skip the nodes inside.
+      role="group"
       aria-label="Diagram canvas"
       aria-describedby="canvas-help"
       className={`block h-full w-full touch-none select-none ${cursor}`}
