@@ -5,6 +5,7 @@ import { documentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { viewportStore, useViewportStore } from '../../store/viewportStore';
 import { useCanvasSize } from '../interactions/useCanvasSize';
+import { startMarquee } from '../interactions/marqueeGesture';
 import { usePanGesture } from '../interactions/usePanGesture';
 import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
 import { ArrowMarkers } from './ArrowMarkers';
@@ -12,6 +13,7 @@ import { ConnectionPreview } from './ConnectionPreview';
 import { clientToCanvas } from './canvasPoint';
 import { DotGrid } from './DotGrid';
 import { EdgeLayer } from './EdgeLayer';
+import { Marquee } from './Marquee';
 import { NodeLayer } from './NodeLayer';
 
 export function Canvas() {
@@ -26,10 +28,8 @@ export function Canvas() {
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     if (startPan(event)) return;
-    // A plain left click that reached the canvas itself landed on empty space.
-    if (event.button === 0 && event.target === event.currentTarget) {
-      uiStore.getState().clearSelection();
-    }
+    // A left press that reached the canvas itself landed on empty space.
+    if (event.button === 0 && event.target === event.currentTarget) startMarquee(event);
   };
 
   const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
@@ -71,6 +71,7 @@ export function Canvas() {
         <EdgeLayer />
         <NodeLayer />
         <ConnectionPreview />
+        <Marquee />
       </g>
     </svg>
   );
