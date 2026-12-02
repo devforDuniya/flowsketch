@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react';
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const ZoomOutIcon = () => (
+  <Icon>
+    <path d="M5 12h14" />
+  </Icon>
+);
+
+export const ZoomInIcon = () => (
+  <Icon>
+    <path d="M5 12h14M12 5v14" />
+  </Icon>
+);
+
+/** "1:1" reads unambiguously as "actual size"; a magnifier looked like a second zoom-out. */
+export const ResetZoomIcon = () => (
+  <span aria-hidden="true" className="text-xs font-semibold tracking-tight">
+    1:1
+  </span>
+);
+
+export const FitIcon = () => (
+  <Icon>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </Icon>
+);
+
+export const SnapIcon = () => (
+  <Icon>
+    <path d="M4 4h.01M12 4h.01M20 4h.01M4 12h.01M12 12h.01M20 12h.01M4 20h.01M12 20h.01M20 20h.01" />
+    <rect x="9" y="9" width="6" height="6" rx="1" />
+  </Icon>
+);
+
+export const LogoMark = () => (
+  <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <rect width="32" height="32" rx="8" fill="#4f46e5" />
+    <rect x="5" y="6" width="10" height="8" rx="2" fill="#fff" />
+    <rect x="17" y="18" width="10" height="8" rx="2" fill="#fff" />
+    <path d="M15 10c6 0 2 12 2 12" fill="none" stroke="#c7d2fe" strokeWidth="2" />
+  </svg>
+);

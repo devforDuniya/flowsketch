@@ -1,17 +1,19 @@
-import { Link } from 'react-router-dom';
+import { Canvas } from './canvas/Canvas';
+import { EmptyHint } from './canvas/EmptyHint';
+import { useEditorShortcuts } from './interactions/useEditorShortcuts';
+import { useSpaceToPan } from './interactions/useSpaceToPan';
+import { Toolbar } from './ui/Toolbar';
 
-// Placeholder for Phase 0. The SVG canvas arrives in Phase 2.
 export default function EditorPage() {
+  useSpaceToPan();
+  useEditorShortcuts();
+
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-4 bg-slate-50 p-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <h1 className="text-2xl font-semibold">Editor</h1>
-      <p className="text-slate-600 dark:text-slate-400">The canvas is under construction.</p>
-      <Link
-        to="/"
-        className="rounded-md text-indigo-600 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-400"
-      >
-        Back to the home page
-      </Link>
+    <main className="relative h-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <h1 className="sr-only">Editor</h1>
+      <Canvas />
+      <EmptyHint />
+      <Toolbar />
     </main>
   );
 }

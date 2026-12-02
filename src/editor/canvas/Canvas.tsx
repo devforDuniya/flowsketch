@@ -1,0 +1,63 @@
+import { useRef, type MouseEvent, type PointerEvent } from 'react';
+import { snapPoint } from '../../geometry/snap';
+import { screenToWorld, viewportToSvgTransform } from '../../geometry/transform';
+import { documentStore } from '../../store/documentStore';
+import { uiStore, useUiStore } from '../../store/uiStore';
+import { viewportStore, useViewportStore } from '../../store/viewportStore';
+import { useCanvasSize } from '../interactions/useCanvasSize';
+import { usePanGesture } from '../interactions/usePanGesture';
+import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
+import { clientToCanvas } from './canvasPoint';
+import { DotGrid } from './DotGrid';
+import { NodeLayer } from './NodeLayer';
+
+export function Canvas() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const viewport = useViewportStore((s) => s.viewport);
+  const spaceHeld = useUiStore((s) => s.spaceHeld);
+  const { isPanning, startPan } = usePanGesture();
+
+  useCanvasSize(svgRef);
+  useWheelPanZoom(svgRef);
+
+  const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (startPan(event)) return;
+    // A plain left click that reached the canvas itself landed on empty space.
+    if (event.button === 0 && event.target === event.currentTarget) {
+      uiStore.getState().clearSelection();
+    }
+  };
+
+  const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
+    if (event.target !== event.currentTarget) return;
+    const screen = clientToCanvas(event.currentTarget, event.clientX, event.clientY);
+    const world = screenToWorld(screen, viewportStore.getState().viewport);
+    const center = uiStore.getState().snapToGrid ? snapPoint(world) : world;
+    const id = documentStore.getState().addNode({ center });
+    uiStore.getState().selectOnly([id]);
+  };
+
+  // Stops the browser's middle-click autoscroll, which is triggered by mousedown.
+  const onMouseDown = (event: MouseEvent<SVGSVGElement>) => {
+    if (event.button === 1) event.preventDefault();
+  };
+
+  const cursor = isPanning ? 'cursor-grabbing' : spaceHeld ? 'cursor-grab' : 'cursor-default';
+
+  return (
+    <svg
+      ref={svgRef}
+      data-testid="canvas"
+      aria-label="Diagram canvas"
+      className={`block h-full w-full touch-none select-none ${cursor}`}
+      onPointerDown={onPointerDown}
+      onMouseDown={onMouseDown}
+      onDoubleClick={onDoubleClick}
+    >
+      <DotGrid />
+      <g data-testid="world" transform={viewportToSvgTransform(viewport)}>
+        <NodeLayer />
+      </g>
+    </svg>
+  );
+}
