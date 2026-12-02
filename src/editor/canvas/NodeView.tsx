@@ -1,13 +1,11 @@
 import { memo } from 'react';
-import { NODE_TEXT_COLOR, PALETTE } from '../../model/palette';
+import { NODE_TEXT_COLOR, PALETTE, SELECTION_COLOR } from '../../model/palette';
 import type { Id } from '../../model/types';
 import { useDocumentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { useNodeDrag } from '../interactions/useNodeDrag';
 import { NodeShape } from './NodeShape';
 import { Ports } from './Ports';
-
-export const SELECTION_COLOR = '#4f46e5';
 
 /**
  * One node. It subscribes to its own record and to a boolean "am I

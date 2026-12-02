@@ -9,6 +9,21 @@
       name="description"
       content="A browser-based diagram editor built from scratch on SVG and Canvas."
     />
+    <script>
+      // Apply the saved/OS theme before first paint to avoid a flash of the wrong theme.
+      // Mirrors src/app/themeStore.ts.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('flowsketch:theme');
+        } catch (e) {}
+        var dark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

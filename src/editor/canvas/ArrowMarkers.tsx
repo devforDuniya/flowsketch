@@ -1,5 +1,7 @@
+import { SELECTION_COLOR } from '../../model/palette';
+
 export const EDGE_COLOR = '#64748b';
-export const EDGE_SELECTED_COLOR = '#4f46e5';
+export const EDGE_SELECTED_COLOR = SELECTION_COLOR;
 export const ARROW_MARKER_ID = 'fs-arrow';
 export const ARROW_MARKER_SELECTED_ID = 'fs-arrow-selected';
 

@@ -1,3 +1,4 @@
+import { SELECTION_COLOR } from '../../model/palette';
 import { useUiStore } from '../../store/uiStore';
 
 export function Marquee() {
@@ -10,9 +11,9 @@ export function Marquee() {
       y={rect.y}
       width={rect.width}
       height={rect.height}
-      fill="#4f46e5"
+      fill={SELECTION_COLOR}
       fillOpacity={0.08}
-      stroke="#4f46e5"
+      stroke={SELECTION_COLOR}
       strokeWidth={1}
       strokeDasharray="4 3"
       vectorEffect="non-scaling-stroke"

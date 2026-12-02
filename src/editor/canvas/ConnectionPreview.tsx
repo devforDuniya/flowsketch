@@ -1,3 +1,4 @@
+import { SELECTION_COLOR } from '../../model/palette';
 import { memo } from 'react';
 import { curveToPath, edgeCurve, portPosition } from '../../geometry/bezier';
 import { nodeRect } from '../../model/doc';
@@ -41,9 +42,9 @@ export const ConnectionPreview = memo(function ConnectionPreview() {
           cx={end.x}
           cy={end.y}
           r={8}
-          fill="#4f46e5"
+          fill={SELECTION_COLOR}
           fillOpacity={0.2}
-          stroke="#4f46e5"
+          stroke={SELECTION_COLOR}
           strokeWidth={1.5}
         />
       )}
