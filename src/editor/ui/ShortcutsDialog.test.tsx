@@ -29,6 +29,7 @@ describe('keyboard shortcuts dialog', () => {
     expect(dialog().open).toBe(true);
     expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: 'Duplicate' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
   it('opens from the toolbar button', async () => {
