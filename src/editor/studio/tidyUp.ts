@@ -5,6 +5,7 @@ import { layeredLayout, type LayoutDirection } from '../../layout/layered';
 import type { Id } from '../../model/types';
 import { documentStore } from '../../store/documentStore';
 import { viewportStore } from '../../store/viewportStore';
+import { chromeInsets } from '../ui/chromeInsets';
 
 export const TIDY_DURATION_MS = 650;
 
@@ -45,7 +46,7 @@ export function tidyUp(direction: LayoutDirection = 'LR'): boolean {
   const bounds = unionRects(finalRects);
   const { viewport: startView, canvasSize } = viewportStore.getState();
   const endView: Viewport = bounds
-    ? fitRectInViewport(bounds, canvasSize, { padding: 96 })
+    ? fitRectInViewport(bounds, canvasSize, { padding: 48, insets: chromeInsets(canvasSize) })
     : startView;
 
   store.beginTransaction();
