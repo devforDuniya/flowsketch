@@ -5,6 +5,7 @@ import { useDocumentStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
 import { useNodeDrag } from '../interactions/useNodeDrag';
 import { NodeShape } from './NodeShape';
+import { Ports } from './Ports';
 
 export const SELECTION_COLOR = '#4f46e5';
 
@@ -27,7 +28,7 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
       data-node-id={id}
       data-selected={selected || undefined}
       aria-label={`Node: ${node.label}`}
-      className="cursor-move"
+      className="group cursor-move"
       onPointerDown={onPointerDown}
     >
       <NodeShape
@@ -49,6 +50,7 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
       >
         {node.label}
       </text>
+      <Ports nodeId={id} width={node.width} height={node.height} visible={selected} />
     </g>
   );
 });

@@ -8,6 +8,7 @@ import { useCanvasSize } from '../interactions/useCanvasSize';
 import { usePanGesture } from '../interactions/usePanGesture';
 import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
 import { ArrowMarkers } from './ArrowMarkers';
+import { ConnectionPreview } from './ConnectionPreview';
 import { clientToCanvas } from './canvasPoint';
 import { DotGrid } from './DotGrid';
 import { EdgeLayer } from './EdgeLayer';
@@ -17,6 +18,7 @@ export function Canvas() {
   const svgRef = useRef<SVGSVGElement>(null);
   const viewport = useViewportStore((s) => s.viewport);
   const spaceHeld = useUiStore((s) => s.spaceHeld);
+  const connecting = useUiStore((s) => s.connection !== null);
   const { isPanning, startPan } = usePanGesture();
 
   useCanvasSize(svgRef);
@@ -44,7 +46,13 @@ export function Canvas() {
     if (event.button === 1) event.preventDefault();
   };
 
-  const cursor = isPanning ? 'cursor-grabbing' : spaceHeld ? 'cursor-grab' : 'cursor-default';
+  const cursor = isPanning
+    ? 'cursor-grabbing'
+    : spaceHeld
+      ? 'cursor-grab'
+      : connecting
+        ? 'cursor-crosshair'
+        : 'cursor-default';
 
   return (
     <svg
@@ -55,12 +63,14 @@ export function Canvas() {
       onPointerDown={onPointerDown}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
+      data-connecting={connecting || undefined}
     >
       <DotGrid />
       <ArrowMarkers />
       <g data-testid="world" transform={viewportToSvgTransform(viewport)}>
         <EdgeLayer />
         <NodeLayer />
+        <ConnectionPreview />
       </g>
     </svg>
   );
