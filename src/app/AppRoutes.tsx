@@ -1,0 +1,19 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { NotFoundPage } from './NotFoundPage';
+
+// Each route is its own chunk: visitors to the landing page don't download the editor.
+const LandingPage = lazy(() => import('../landing/LandingPage'));
+const EditorPage = lazy(() => import('../editor/EditorPage'));
+
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading…</div>}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/editor" element={<EditorPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  );
+}
