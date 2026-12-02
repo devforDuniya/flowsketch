@@ -32,8 +32,9 @@ export function ToolbarButton({
         'hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10',
         'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600',
         'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
+        // A toggle's "on" state must be obvious at a glance, not just a faint tint.
         pressed
-          ? 'bg-indigo-600/15 text-indigo-700 dark:bg-indigo-400/20 dark:text-indigo-200'
+          ? 'bg-indigo-100 text-indigo-700 inset-ring inset-ring-indigo-300 hover:bg-indigo-100 dark:bg-indigo-500/25 dark:text-indigo-100 dark:inset-ring-indigo-400/40'
           : '',
       ].join(' ')}
     >

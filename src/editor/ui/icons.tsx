@@ -31,11 +31,11 @@ export const ZoomInIcon = () => (
   </Icon>
 );
 
+/** "1:1" reads unambiguously as "actual size"; a magnifier looked like a second zoom-out. */
 export const ResetZoomIcon = () => (
-  <Icon>
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5M8 11h6" />
-  </Icon>
+  <span aria-hidden="true" className="text-xs font-semibold tracking-tight">
+    1:1
+  </span>
 );
 
 export const FitIcon = () => (
