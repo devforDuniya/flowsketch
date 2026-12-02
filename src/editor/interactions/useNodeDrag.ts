@@ -46,7 +46,13 @@ export function useNodeDrag(id: Id) {
       event.stopPropagation();
 
       const ui = uiStore.getState();
-      if (!ui.selectedNodeIds.has(id)) ui.selectOnly([id]);
+      if (event.shiftKey) {
+        // Shift+click toggles; if that deselected the node, there's nothing to drag.
+        ui.toggleNode(id);
+        if (!uiStore.getState().selectedNodeIds.has(id)) return;
+      } else if (!ui.selectedNodeIds.has(id)) {
+        ui.selectOnly([id]);
+      }
 
       const { doc } = documentStore.getState();
       const starts = new Map<Id, Point>();
@@ -60,8 +66,9 @@ export function useNodeDrag(id: Id) {
 
       const onKeyDown = (e: KeyboardEvent) => {
         if (e.key !== 'Escape') return;
+        e.preventDefault(); // handled: the global Escape (clear selection) should skip it
         stop();
-        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keydown', onKeyDown, { capture: true });
         documentStore.getState().cancelTransaction();
       };
 
@@ -73,12 +80,13 @@ export function useNodeDrag(id: Id) {
           documentStore.getState().setNodePositions(positions);
         },
         onEnd(_e, cancelled) {
-          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('keydown', onKeyDown, { capture: true });
           if (cancelled) documentStore.getState().cancelTransaction();
           else documentStore.getState().commitTransaction();
         },
       });
-      window.addEventListener('keydown', onKeyDown);
+      // Capture phase so this runs before the editor's global Escape handler.
+      window.addEventListener('keydown', onKeyDown, { capture: true });
     },
     [id],
   );

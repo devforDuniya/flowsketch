@@ -5,16 +5,22 @@ import { documentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { viewportStore, useViewportStore } from '../../store/viewportStore';
 import { useCanvasSize } from '../interactions/useCanvasSize';
+import { startMarquee } from '../interactions/marqueeGesture';
 import { usePanGesture } from '../interactions/usePanGesture';
 import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
+import { ArrowMarkers } from './ArrowMarkers';
+import { ConnectionPreview } from './ConnectionPreview';
 import { clientToCanvas } from './canvasPoint';
 import { DotGrid } from './DotGrid';
+import { EdgeLayer } from './EdgeLayer';
+import { Marquee } from './Marquee';
 import { NodeLayer } from './NodeLayer';
 
 export function Canvas() {
   const svgRef = useRef<SVGSVGElement>(null);
   const viewport = useViewportStore((s) => s.viewport);
   const spaceHeld = useUiStore((s) => s.spaceHeld);
+  const connecting = useUiStore((s) => s.connection !== null);
   const { isPanning, startPan } = usePanGesture();
 
   useCanvasSize(svgRef);
@@ -22,10 +28,8 @@ export function Canvas() {
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     if (startPan(event)) return;
-    // A plain left click that reached the canvas itself landed on empty space.
-    if (event.button === 0 && event.target === event.currentTarget) {
-      uiStore.getState().clearSelection();
-    }
+    // A left press that reached the canvas itself landed on empty space.
+    if (event.button === 0 && event.target === event.currentTarget) startMarquee(event);
   };
 
   const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
@@ -42,7 +46,13 @@ export function Canvas() {
     if (event.button === 1) event.preventDefault();
   };
 
-  const cursor = isPanning ? 'cursor-grabbing' : spaceHeld ? 'cursor-grab' : 'cursor-default';
+  const cursor = isPanning
+    ? 'cursor-grabbing'
+    : spaceHeld
+      ? 'cursor-grab'
+      : connecting
+        ? 'cursor-crosshair'
+        : 'cursor-default';
 
   return (
     <svg
@@ -53,10 +63,15 @@ export function Canvas() {
       onPointerDown={onPointerDown}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
+      data-connecting={connecting || undefined}
     >
       <DotGrid />
+      <ArrowMarkers />
       <g data-testid="world" transform={viewportToSvgTransform(viewport)}>
+        <EdgeLayer />
         <NodeLayer />
+        <ConnectionPreview />
+        <Marquee />
       </g>
     </svg>
   );

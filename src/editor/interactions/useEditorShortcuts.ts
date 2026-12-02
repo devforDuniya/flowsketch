@@ -1,21 +1,73 @@
 import { useEffect } from 'react';
 import { isTypingTarget } from '../../lib/isTypingTarget';
 import { uiStore } from '../../store/uiStore';
+import {
+  deleteSelection,
+  duplicateSelection,
+  nudgeSelection,
+  redo,
+  selectAll,
+  undo,
+} from '../commands';
+
+const NUDGE = 1;
+const NUDGE_LARGE = 10;
+
+/** Maps a keydown to a command. Returns true if it handled the event. */
+export function handleShortcut(event: KeyboardEvent): boolean {
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  // Ctrl on Windows/Linux, Cmd on macOS. Accept both everywhere.
+  const mod = event.ctrlKey || event.metaKey;
+
+  if (mod && !event.altKey) {
+    if (key === 'z') return event.shiftKey ? redo() : undo();
+    if (key === 'y' && event.ctrlKey) return redo();
+    if (key === 'a') return selectAll();
+    if (key === 'd') return duplicateSelection();
+    return false;
+  }
+  if (mod || event.altKey) return false;
+
+  const step = event.shiftKey ? NUDGE_LARGE : NUDGE;
+  switch (key) {
+    case 'Delete':
+    case 'Backspace':
+      return deleteSelection();
+    case 'Escape':
+      uiStore.getState().clearSelection();
+      return true;
+    case 'ArrowLeft':
+      return nudgeSelection(-step, 0);
+    case 'ArrowRight':
+      return nudgeSelection(step, 0);
+    case 'ArrowUp':
+      return nudgeSelection(0, -step);
+    case 'ArrowDown':
+      return nudgeSelection(0, step);
+    case 'g':
+      uiStore.getState().toggleSnap();
+      return true;
+    case '?':
+      uiStore.getState().setShortcutsOpen(true);
+      return true;
+    default:
+      return false;
+  }
+}
 
 /**
- * Global editor shortcuts. Skipped while typing in a field so that e.g.
- * typing "g" into a label never toggles snapping.
+ * Global editor shortcuts. They never fire while typing in a field (so a
+ * label containing "g" or a Backspace in it is safe), while the shortcuts
+ * dialog is open, or for an event a gesture has already handled (e.g.
+ * Escape cancelling a drag).
  */
 export function useEditorShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isTypingTarget(event.target)) return;
-      const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
-
-      if (!hasModifier && event.key.toLowerCase() === 'g') {
-        event.preventDefault();
-        uiStore.getState().toggleSnap();
-      }
+      const { shortcutsOpen, editingNodeId } = uiStore.getState();
+      if (shortcutsOpen || editingNodeId !== null) return;
+      if (handleShortcut(event)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {

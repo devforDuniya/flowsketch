@@ -27,6 +27,25 @@ for (const [name, value] of Object.entries(pointerCaptureStubs)) {
   }
 }
 
+// Older jsdom builds lack <dialog> modality; emulate just the open state and close event.
+if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogElement.prototype)) {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+        this.dispatchEvent(new Event('close'));
+      },
+    },
+  });
+}
+
 afterEach(() => {
   cleanup();
 });

@@ -90,6 +90,9 @@ describe('creating nodes', () => {
     const canvas = screen.getByTestId('canvas');
     fireEvent.doubleClick(canvas, { clientX: 200, clientY: 100 });
     fireEvent.pointerDown(canvas, { button: 0, pointerId: 1, clientX: 600, clientY: 500 });
+    // Cleared on release: until then the press might still become a marquee drag.
+    expect(uiStore.getState().selectedNodeIds.size).toBe(1);
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 600, clientY: 500 });
     expect(uiStore.getState().selectedNodeIds.size).toBe(0);
   });
 });

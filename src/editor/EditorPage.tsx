@@ -1,7 +1,9 @@
 import { Canvas } from './canvas/Canvas';
 import { EmptyHint } from './canvas/EmptyHint';
+import { LabelEditor } from './canvas/LabelEditor';
 import { useEditorShortcuts } from './interactions/useEditorShortcuts';
 import { useSpaceToPan } from './interactions/useSpaceToPan';
+import { ShortcutsDialog } from './ui/ShortcutsDialog';
 import { Toolbar } from './ui/Toolbar';
 
 export default function EditorPage() {
@@ -13,7 +15,9 @@ export default function EditorPage() {
       <h1 className="sr-only">Editor</h1>
       <Canvas />
       <EmptyHint />
+      <LabelEditor />
       <Toolbar />
+      <ShortcutsDialog />
     </main>
   );
 }

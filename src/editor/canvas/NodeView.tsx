@@ -2,9 +2,10 @@ import { memo } from 'react';
 import { NODE_TEXT_COLOR, PALETTE } from '../../model/palette';
 import type { Id } from '../../model/types';
 import { useDocumentStore } from '../../store/documentStore';
-import { useUiStore } from '../../store/uiStore';
+import { uiStore, useUiStore } from '../../store/uiStore';
 import { useNodeDrag } from '../interactions/useNodeDrag';
 import { NodeShape } from './NodeShape';
+import { Ports } from './Ports';
 
 export const SELECTION_COLOR = '#4f46e5';
 
@@ -17,6 +18,7 @@ export const SELECTION_COLOR = '#4f46e5';
 export const NodeView = memo(function NodeView({ id }: { id: Id }) {
   const node = useDocumentStore((s) => s.doc.nodes[id]);
   const selected = useUiStore((s) => s.selectedNodeIds.has(id));
+  const editing = useUiStore((s) => s.editingNodeId === id);
   const onPointerDown = useNodeDrag(id);
   if (!node) return null;
 
@@ -27,8 +29,12 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
       data-node-id={id}
       data-selected={selected || undefined}
       aria-label={`Node: ${node.label}`}
-      className="cursor-move"
+      className="group cursor-move"
       onPointerDown={onPointerDown}
+      onDoubleClick={(event) => {
+        event.stopPropagation(); // don't create a node underneath
+        uiStore.getState().startEditing(id);
+      }}
     >
       <NodeShape
         shape={node.shape}
@@ -46,9 +52,11 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
         fontSize={14}
         fill={NODE_TEXT_COLOR}
         pointerEvents="none"
+        visibility={editing ? 'hidden' : undefined}
       >
         {node.label}
       </text>
+      <Ports nodeId={id} width={node.width} height={node.height} visible={selected} />
     </g>
   );
 });

@@ -59,3 +59,10 @@ export const LogoMark = () => (
     <path d="M15 10c6 0 2 12 2 12" fill="none" stroke="#c7d2fe" strokeWidth="2" />
   </svg>
 );
+
+export const KeyboardIcon = () => (
+  <Icon>
+    <rect x="2" y="6" width="20" height="12" rx="2" />
+    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+  </Icon>
+);

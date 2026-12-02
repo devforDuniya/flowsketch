@@ -5,7 +5,15 @@ import { documentStore, useDocumentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { viewportStore, useViewportStore } from '../../store/viewportStore';
 import { GLASS_SURFACE } from './glass';
-import { FitIcon, LogoMark, ResetZoomIcon, SnapIcon, ZoomInIcon, ZoomOutIcon } from './icons';
+import {
+  FitIcon,
+  KeyboardIcon,
+  LogoMark,
+  ResetZoomIcon,
+  SnapIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from './icons';
 import { ToolbarButton } from './ToolbarButton';
 
 const EPSILON = 1e-9;
@@ -80,6 +88,15 @@ export function Toolbar() {
           onClick={uiStore.getState().toggleSnap}
         >
           <SnapIcon />
+        </ToolbarButton>
+        <ToolbarButton
+          label="Keyboard shortcuts"
+          shortcut="?"
+          onClick={() => {
+            uiStore.getState().setShortcutsOpen(true);
+          }}
+        >
+          <KeyboardIcon />
         </ToolbarButton>
       </div>
     </div>
