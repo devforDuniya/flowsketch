@@ -1,3 +1,4 @@
+import { SELECTION_COLOR } from '../../model/palette';
 import { PORT_SIDES, portPosition } from '../../geometry/bezier';
 import type { Id } from '../../model/types';
 import { startConnection } from '../interactions/connectGesture';
@@ -42,7 +43,7 @@ export function Ports({ nodeId, width, height, visible }: PortsProps) {
               cy={p.y}
               r={4.5}
               fill="white"
-              stroke="#4f46e5"
+              stroke={SELECTION_COLOR}
               strokeWidth={1.5}
               pointerEvents="none"
             />

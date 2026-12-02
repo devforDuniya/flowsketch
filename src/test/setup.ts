@@ -46,6 +46,13 @@ if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogEleme
   });
 }
 
+// jsdom has no canvas implementation and logs "Not implemented" errors when
+// asked for a context. Components must already cope with a null context.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  configurable: true,
+  value: () => null,
+});
+
 afterEach(() => {
   cleanup();
 });

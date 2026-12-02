@@ -32,5 +32,8 @@ export const PALETTE: Record<PaletteColor, Swatch> = {
 /** Label colour used on every fill. */
 export const NODE_TEXT_COLOR = '#0f172a';
 
+/** Outline colour for selected nodes and edges. */
+export const SELECTION_COLOR = '#6366f1';
+
 /** Canvas backgrounds the outlines must stay visible against. */
 export const CANVAS_BACKGROUNDS = { light: '#f8fafc', dark: '#020617' } as const;
