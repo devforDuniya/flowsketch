@@ -17,6 +17,14 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(div)).toBe(true);
   });
 
+  it('is true for radios and sliders, which use the arrow keys themselves', () => {
+    for (const type of ['radio', 'range']) {
+      const input = document.createElement('input');
+      input.type = type;
+      expect(isTypingTarget(input)).toBe(true);
+    }
+  });
+
   it('is false for checkboxes, buttons and ordinary elements', () => {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';

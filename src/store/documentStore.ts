@@ -69,6 +69,11 @@ export interface DocumentActions {
   setNodePositions: (positions: ReadonlyMap<Id, Point>) => void;
   /** Adds an edge. Returns null for self-loops, missing nodes and duplicates. */
   connect: (input: ConnectInput) => Id | null;
+  /**
+   * Swaps source and target of the given edges, as one undo step. An edge is
+   * skipped if its reverse already exists, which would create a duplicate.
+   */
+  reverseEdges: (ids: readonly Id[]) => void;
   /** Removes nodes and edges; edges attached to removed nodes go too. */
   deleteElements: (selection: { nodeIds?: readonly Id[]; edgeIds?: readonly Id[] }) => void;
   /** Copies nodes (offset diagonally) and the edges between them. Returns the new node ids. */
@@ -195,6 +200,21 @@ export function createDocumentStore({
           d.edges[id] = { id, source, sourcePort, target, targetPort };
         });
         return id;
+      },
+
+      reverseEdges(ids) {
+        change((d) => {
+          for (const id of ids) {
+            const edge = d.edges[id];
+            if (!edge) continue;
+            const reverseExists = Object.values(d.edges).some(
+              (other) => other.source === edge.target && other.target === edge.source,
+            );
+            if (reverseExists) continue;
+            [edge.source, edge.target] = [edge.target, edge.source];
+            [edge.sourcePort, edge.targetPort] = [edge.targetPort, edge.sourcePort];
+          }
+        });
       },
 
       deleteElements({ nodeIds = [], edgeIds = [] }) {

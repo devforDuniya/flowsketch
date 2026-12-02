@@ -5,6 +5,7 @@ import { useEditorShortcuts } from './interactions/useEditorShortcuts';
 import { useSpaceToPan } from './interactions/useSpaceToPan';
 import { Minimap } from './ui/Minimap';
 import { NoticeArea } from './ui/NoticeArea';
+import { PropertiesPanel } from './ui/PropertiesPanel';
 import { ShortcutsDialog } from './ui/ShortcutsDialog';
 import { Toolbar } from './ui/Toolbar';
 
@@ -20,6 +21,7 @@ export default function EditorPage() {
       <LabelEditor />
       <Toolbar />
       <Minimap />
+      <PropertiesPanel />
       <ShortcutsDialog />
       <NoticeArea />
     </main>

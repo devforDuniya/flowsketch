@@ -121,6 +121,33 @@ describe('connect', () => {
   });
 });
 
+describe('reverseEdges', () => {
+  it('swaps source and target (and their ports) as one undo step', () => {
+    const { store, a, b } = storeWithTwoNodes();
+    const id = store
+      .getState()
+      .connect({ source: a, sourcePort: 'right', target: b, targetPort: 'left' });
+    const before = store.getState().past.length;
+    store.getState().reverseEdges(id ? [id] : []);
+    expect(store.getState().doc.edges[id ?? '']).toMatchObject({
+      source: b,
+      sourcePort: 'left',
+      target: a,
+      targetPort: 'right',
+    });
+    expect(store.getState().past).toHaveLength(before + 1);
+  });
+
+  it('skips an edge whose reverse already exists, so no duplicate is created', () => {
+    const { store, a, b } = storeWithTwoNodes();
+    const { connect } = store.getState();
+    const ab = connect({ source: a, sourcePort: 'right', target: b, targetPort: 'left' });
+    connect({ source: b, sourcePort: 'left', target: a, targetPort: 'right' });
+    store.getState().reverseEdges(ab ? [ab] : []);
+    expect(store.getState().doc.edges[ab ?? '']).toMatchObject({ source: a, target: b });
+  });
+});
+
 describe('deleteElements', () => {
   it('removes a node together with every edge attached to it', () => {
     const { store, a, b } = storeWithTwoNodes();
