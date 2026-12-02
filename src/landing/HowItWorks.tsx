@@ -301,7 +301,7 @@ export function HowItWorks() {
       aria-labelledby="how-it-works-heading"
       className="relative h-[280vh]"
     >
-      <div className="sticky top-0 flex h-screen items-center">
+      <div className="sticky top-0 flex h-screen items-center pt-20">
         <div className="mx-auto w-full max-w-6xl px-6">
           {heading}
           <div className="grid items-center gap-10 md:grid-cols-2">

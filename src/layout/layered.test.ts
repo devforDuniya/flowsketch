@@ -101,6 +101,22 @@ describe('layeredLayout', () => {
     expect(ports.get('e2')).toEqual({ sourcePort: 'bottom', targetPort: 'bottom' });
   });
 
+  it('puts the node that loops back below its sibling, so the loop does not cut through it', () => {
+    // review → retry → review (a loop) and review → done, where retry is listed first.
+    const { layers, ports } = layeredLayout(
+      graph(
+        ['review', 'retry', 'done'],
+        [
+          ['review', 'retry'],
+          ['retry', 'review'],
+          ['review', 'done'],
+        ],
+      ),
+    );
+    expect(layers[1]).toEqual(['done', 'retry']);
+    expect(ports.get('e1')).toEqual({ sourcePort: 'bottom', targetPort: 'bottom' });
+  });
+
   it('reduces edge crossings with barycenter ordering', () => {
     // a→d and b→c cross if layer 1 stays in input order [c, d].
     const doc = graph(

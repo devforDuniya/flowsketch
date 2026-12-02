@@ -1,18 +1,19 @@
 import { curveToPath } from '../geometry/bezier';
 import { expandRect } from '../geometry/bounds';
+import type { LayoutDirection } from '../layout/layered';
 import { docContentBounds, edgeGeometry } from '../model/doc';
 import { buildTemplate, type TemplateSpec } from '../templates/templates';
 
 /**
  * The landing-page hero is a real FlowSketch diagram: positioned by the same
  * layered layout engine and drawn with the same Bézier edge geometry as the
- * editor, then animated by the landing page.
+ * editor. It's laid out twice: left-to-right for wide screens and
+ * top-to-bottom for phones, so labels stay readable everywhere.
  */
-const HERO_SPEC: TemplateSpec = {
+const HERO_SPEC: Omit<TemplateSpec, 'direction'> = {
   id: 'hero',
   name: 'How a diagram comes together',
   description: '',
-  direction: 'LR',
   nodes: [
     { key: 'idea', label: 'Idea', shape: 'ellipse', fill: 'slate', width: 128 },
     { key: 'sketch', label: 'Sketch nodes', fill: 'blue' },
@@ -40,24 +41,37 @@ const HERO_SPEC: TemplateSpec = {
   ],
 };
 
-export const heroDoc = buildTemplate(HERO_SPEC);
-
-const bounds = expandRect(docContentBounds(heroDoc) ?? { x: 0, y: 0, width: 1, height: 1 }, 24);
-export const heroViewBox = `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`;
-
-/** Nodes in flow order (left to right), so the entrance reads like the diagram is being built. */
-export const heroNodes = [...heroDoc.nodeOrder]
-  .map((id) => heroDoc.nodes[id])
-  .filter((node) => node !== undefined)
-  .sort((a, b) => a.x - b.x || a.y - b.y);
-
-export const heroEdges = Object.values(heroDoc.edges).flatMap((edge) => {
-  const curve = edgeGeometry(heroDoc.nodes, edge);
-  return curve ? [{ id: edge.id, source: edge.source, d: curveToPath(curve), curve }] : [];
-});
-
 export const NODE_STAGGER = 0.14;
-export const NODES_DONE = heroNodes.length * NODE_STAGGER + 0.3;
 export const EDGE_STAGGER = 0.12;
-/** When the hero diagram has finished drawing itself, in seconds. */
-export const HERO_BUILD_SECONDS = NODES_DONE + heroEdges.length * EDGE_STAGGER + 0.5;
+
+function buildHero(direction: LayoutDirection) {
+  const doc = buildTemplate({ ...HERO_SPEC, direction });
+  const bounds = expandRect(docContentBounds(doc) ?? { x: 0, y: 0, width: 1, height: 1 }, 24);
+  const horizontal = direction === 'LR';
+  // Nodes in flow order, so the entrance reads like the diagram is being built.
+  const nodes = [...doc.nodeOrder]
+    .map((id) => doc.nodes[id])
+    .filter((node) => node !== undefined)
+    .sort((a, b) => (horizontal ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x));
+  const edges = Object.values(doc.edges).flatMap((edge) => {
+    const curve = edgeGeometry(doc.nodes, edge);
+    return curve ? [{ id: edge.id, source: edge.source, d: curveToPath(curve) }] : [];
+  });
+  const nodesDone = nodes.length * NODE_STAGGER + 0.3;
+  return {
+    viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`,
+    nodes,
+    edges,
+    nodeIndex: new Map(nodes.map((node, i) => [node.id, i])),
+    nodesDone,
+    /** When the diagram has finished drawing itself, in seconds. */
+    buildSeconds: nodesDone + edges.length * EDGE_STAGGER + 0.5,
+  };
+}
+
+export const HERO_WIDE = buildHero('LR');
+export const HERO_NARROW = buildHero('TB');
+export type HeroLayout = typeof HERO_WIDE;
+
+/** Same graph both ways, so this matches either layout. */
+export const HERO_BUILD_SECONDS = HERO_WIDE.buildSeconds;

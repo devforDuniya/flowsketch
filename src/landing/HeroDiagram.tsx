@@ -1,17 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { NODE_TEXT_COLOR, PALETTE, SELECTION_COLOR } from '../model/palette';
 import { shapeGeometry } from '../model/shapeGeometry';
-import {
-  EDGE_STAGGER,
-  HERO_BUILD_SECONDS,
-  heroEdges,
-  heroNodes,
-  heroViewBox,
-  NODE_STAGGER,
-  NODES_DONE,
-} from './heroGraph';
-
-const nodeIndex = new Map(heroNodes.map((node, i) => [node.id, i]));
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { EDGE_STAGGER, HERO_NARROW, HERO_WIDE, NODE_STAGGER } from './heroGraph';
 
 /**
  * The hero diagram draws itself: nodes spring into place along the flow,
@@ -21,12 +12,18 @@ const nodeIndex = new Map(heroNodes.map((node, i) => [node.id, i]));
  */
 export function HeroDiagram() {
   const reduceMotion = useReducedMotion() ?? false;
+  // Phones get the same graph laid out top-to-bottom by the same engine.
+  const narrow = useMediaQuery('(max-width: 639px)');
+  const { viewBox, nodes, edges, nodeIndex, nodesDone, buildSeconds } = narrow
+    ? HERO_NARROW
+    : HERO_WIDE;
   return (
     <svg
-      viewBox={heroViewBox}
+      viewBox={viewBox}
       role="img"
       aria-label="A flow diagram drawing itself: Idea, Sketch nodes, Connect, Looks right?, Tidy up, Play the flow, Export & share."
-      className="h-auto w-full overflow-visible"
+      key={narrow ? 'narrow' : 'wide'}
+      className={`h-auto overflow-visible ${narrow ? 'mx-auto w-full max-w-sm' : 'w-full'}`}
     >
       <defs>
         <marker
@@ -55,8 +52,8 @@ export function HeroDiagram() {
         </filter>
       </defs>
 
-      {heroEdges.map((edge, i) => {
-        const delay = NODES_DONE + i * EDGE_STAGGER;
+      {edges.map((edge, i) => {
+        const delay = nodesDone + i * EDGE_STAGGER;
         return (
           <g key={edge.id}>
             <motion.path
@@ -79,12 +76,12 @@ export function HeroDiagram() {
                   values="0;1;1;0"
                   keyTimes="0;0.1;0.85;1"
                   dur="2.6s"
-                  begin={`${HERO_BUILD_SECONDS + (nodeIndex.get(edge.source) ?? 0) * 0.35}s`}
+                  begin={`${buildSeconds + (nodeIndex.get(edge.source) ?? 0) * 0.35}s`}
                   repeatCount="indefinite"
                 />
                 <animateMotion
                   dur="2.6s"
-                  begin={`${HERO_BUILD_SECONDS + (nodeIndex.get(edge.source) ?? 0) * 0.35}s`}
+                  begin={`${buildSeconds + (nodeIndex.get(edge.source) ?? 0) * 0.35}s`}
                   repeatCount="indefinite"
                   path={edge.d}
                 />
@@ -94,7 +91,7 @@ export function HeroDiagram() {
         );
       })}
 
-      {heroNodes.map((node, i) => {
+      {nodes.map((node, i) => {
         const swatch = PALETTE[node.fill];
         const geometry = shapeGeometry(node.shape, node.width, node.height);
         const paint = { fill: swatch.fill, stroke: swatch.stroke, strokeWidth: 1.5 };
