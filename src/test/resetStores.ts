@@ -1,0 +1,12 @@
+import { IDENTITY_VIEWPORT } from '../geometry/transform';
+import { createEmptyDoc } from '../model/doc';
+import { documentStore } from '../store/documentStore';
+import { uiStore } from '../store/uiStore';
+import { viewportStore } from '../store/viewportStore';
+
+/** The app uses module-level stores; component tests reset them between cases. */
+export function resetStores(): void {
+  documentStore.getState().loadDocument(createEmptyDoc());
+  viewportStore.setState({ viewport: IDENTITY_VIEWPORT, canvasSize: { width: 800, height: 600 } });
+  uiStore.setState({ selectedNodeIds: new Set(), snapToGrid: false, spaceHeld: false });
+}
