@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
-import type { Id } from '../../model/types';
+import type { DiagramDoc, Id } from '../../model/types';
 import { documentStore } from '../../store/documentStore';
 import { uiStore } from '../../store/uiStore';
 import { computeFlowSchedule, type FlowSchedule } from './flowSchedule';
@@ -37,12 +37,33 @@ export function usePlaybackStore<T>(selector: (state: PlaybackStore) => T): T {
   return useStore(playbackStore, selector);
 }
 
-/** Starts playback from the selected nodes, or the diagram's natural starting points. */
+/**
+ * Where playback starts for a selection: the roots of the selected subgraph,
+ * i.e. selected nodes with no incoming edge from another selected node.
+ * Selecting one node starts there; selecting everything (e.g. right after a
+ * template is inserted) starts at the diagram's real entry points instead of
+ * lighting every node at once. A selection that is one cycle starts at its
+ * first node.
+ */
+export function playbackStarts(doc: DiagramDoc, selected: ReadonlySet<Id>): Id[] {
+  const chosen = doc.nodeOrder.filter((id) => selected.has(id));
+  if (chosen.length === 0) return [];
+  const fedFromSelection = new Set(
+    Object.values(doc.edges)
+      .filter((edge) => selected.has(edge.source) && edge.source !== edge.target)
+      .map((edge) => edge.target),
+  );
+  const roots = chosen.filter((id) => !fedFromSelection.has(id));
+  return roots.length > 0 ? roots : chosen.slice(0, 1);
+}
+
+/** Play/stop toggle used by the rail button and the P shortcut. */
 export function togglePlayback(): boolean {
   const playback = playbackStore.getState();
   if (playback.schedule) {
     playback.stop();
     return true;
   }
-  return playback.play([...uiStore.getState().selectedNodeIds]);
+  const { doc } = documentStore.getState();
+  return playback.play(playbackStarts(doc, uiStore.getState().selectedNodeIds));
 }

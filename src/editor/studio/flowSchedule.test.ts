@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiagramDoc, DiagramNode } from '../../model/types';
 import { computeFlowSchedule, MIN_EDGE_MS, NODE_DWELL_MS } from './flowSchedule';
+import { playbackStarts } from './playbackStore';
 
 function node(id: string, x: number, y = 0): DiagramNode {
   return { id, x, y, width: 100, height: 40, label: id, shape: 'rect', fill: 'white' };
@@ -120,5 +121,32 @@ describe('computeFlowSchedule', () => {
 
   it('returns an empty schedule for an empty diagram', () => {
     expect(computeFlowSchedule(doc([], [])).duration).toBe(0);
+  });
+});
+
+describe('playbackStarts', () => {
+  it('uses the roots of the selected subgraph', () => {
+    const d = doc(
+      [node('a', 0), node('b', 300), node('c', 600)],
+      [
+        ['a', 'b'],
+        ['b', 'c'],
+      ],
+    );
+    expect(playbackStarts(d, new Set(['b']))).toEqual(['b']);
+    expect(playbackStarts(d, new Set(['a', 'b', 'c']))).toEqual(['a']);
+    expect(playbackStarts(d, new Set(['b', 'c']))).toEqual(['b']);
+    expect(playbackStarts(d, new Set())).toEqual([]);
+  });
+
+  it('falls back to the first selected node when the selection is a cycle', () => {
+    const d = doc(
+      [node('a', 0), node('b', 300)],
+      [
+        ['a', 'b'],
+        ['b', 'a'],
+      ],
+    );
+    expect(playbackStarts(d, new Set(['a', 'b']))).toEqual(['a']);
   });
 });

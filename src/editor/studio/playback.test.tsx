@@ -86,6 +86,15 @@ describe('flow playback', () => {
     expect(playbackStore.getState().schedule?.reachedAt.has(a)).toBe(false);
   });
 
+  it('with everything selected, starts at the real entry point instead of every node', () => {
+    const { a, b, c } = setup();
+    act(() => {
+      uiStore.getState().selectOnly([a, b, c]);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Play flow' }));
+    expect(playbackStore.getState().schedule?.starts).toEqual([a]);
+  });
+
   it('is disabled when there are no edges to flow along', () => {
     documentStore.getState().addNode({ center: { x: 0, y: 0 } });
     render(
