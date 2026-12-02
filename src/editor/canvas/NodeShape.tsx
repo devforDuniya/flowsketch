@@ -1,3 +1,4 @@
+import { shapeGeometry } from '../../model/shapeGeometry';
 import type { Shape } from '../../model/types';
 
 interface NodeShapeProps {
@@ -11,20 +12,22 @@ interface NodeShapeProps {
 
 /** The node outline in local coordinates (0,0 is the node's top-left). */
 export function NodeShape({ shape, width, height, ...paint }: NodeShapeProps) {
-  switch (shape) {
+  const geometry = shapeGeometry(shape, width, height);
+  switch (geometry.kind) {
     case 'rect':
-      return <rect width={width} height={height} {...paint} />;
-    case 'rounded':
-      return <rect width={width} height={height} rx={12} {...paint} />;
-    case 'ellipse':
-      return <ellipse cx={width / 2} cy={height / 2} rx={width / 2} ry={height / 2} {...paint} />;
-    case 'diamond':
       return (
-        <polygon
-          points={`${width / 2},0 ${width},${height / 2} ${width / 2},${height} 0,${height / 2}`}
-          strokeLinejoin="round"
+        <rect
+          width={geometry.width}
+          height={geometry.height}
+          rx={geometry.rx || undefined}
           {...paint}
         />
       );
+    case 'ellipse':
+      return (
+        <ellipse cx={geometry.cx} cy={geometry.cy} rx={geometry.rx} ry={geometry.ry} {...paint} />
+      );
+    case 'polygon':
+      return <polygon points={geometry.points} strokeLinejoin="round" {...paint} />;
   }
 }
