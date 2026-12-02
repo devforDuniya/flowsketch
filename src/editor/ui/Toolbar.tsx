@@ -1,0 +1,87 @@
+import { Link } from 'react-router-dom';
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from '../../geometry/zoom';
+import { docContentBounds } from '../../model/doc';
+import { documentStore, useDocumentStore } from '../../store/documentStore';
+import { uiStore, useUiStore } from '../../store/uiStore';
+import { viewportStore, useViewportStore } from '../../store/viewportStore';
+import { GLASS_SURFACE } from './glass';
+import { FitIcon, LogoMark, ResetZoomIcon, SnapIcon, ZoomInIcon, ZoomOutIcon } from './icons';
+import { ToolbarButton } from './ToolbarButton';
+
+const EPSILON = 1e-9;
+
+function Divider() {
+  return <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-900/10 dark:bg-white/15" />;
+}
+
+export function Toolbar() {
+  const zoom = useViewportStore((s) => s.viewport.zoom);
+  const snapToGrid = useUiStore((s) => s.snapToGrid);
+  const hasNodes = useDocumentStore((s) => s.doc.nodeOrder.length > 0);
+  const { zoomBy, resetZoom, fitToContent } = viewportStore.getState();
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-4 pt-3">
+      <div
+        role="group"
+        aria-label="Canvas controls"
+        className={`pointer-events-auto flex items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
+      >
+        <Link
+          to="/"
+          aria-label="FlowSketch home"
+          title="FlowSketch home"
+          className="grid size-9 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600"
+        >
+          <LogoMark />
+        </Link>
+        <Divider />
+        <ToolbarButton
+          label="Zoom out"
+          onClick={() => {
+            zoomBy(1 / ZOOM_STEP);
+          }}
+          disabled={zoom <= MIN_ZOOM + EPSILON}
+        >
+          <ZoomOutIcon />
+        </ToolbarButton>
+        <output
+          aria-label="Zoom level"
+          className="w-14 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200"
+        >
+          {Math.round(zoom * 100)}%
+        </output>
+        <ToolbarButton
+          label="Zoom in"
+          onClick={() => {
+            zoomBy(ZOOM_STEP);
+          }}
+          disabled={zoom >= MAX_ZOOM - EPSILON}
+        >
+          <ZoomInIcon />
+        </ToolbarButton>
+        <ToolbarButton label="Reset zoom to 100%" onClick={resetZoom}>
+          <ResetZoomIcon />
+        </ToolbarButton>
+        <ToolbarButton
+          label="Fit to content"
+          onClick={() => {
+            fitToContent(docContentBounds(documentStore.getState().doc));
+          }}
+          disabled={!hasNodes}
+        >
+          <FitIcon />
+        </ToolbarButton>
+        <Divider />
+        <ToolbarButton
+          label="Snap to grid"
+          shortcut="G"
+          pressed={snapToGrid}
+          onClick={uiStore.getState().toggleSnap}
+        >
+          <SnapIcon />
+        </ToolbarButton>
+      </div>
+    </div>
+  );
+}

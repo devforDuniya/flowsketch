@@ -4,7 +4,16 @@ import { documentStore } from '../../store/documentStore';
 import { uiStore } from '../../store/uiStore';
 import { viewportStore } from '../../store/viewportStore';
 import { resetStores } from '../../test/resetStores';
-import EditorPage from '../EditorPage';
+import { MemoryRouter } from 'react-router-dom';
+import EditorPageComponent from '../EditorPage';
+
+function EditorPage() {
+  return (
+    <MemoryRouter>
+      <EditorPageComponent />
+    </MemoryRouter>
+  );
+}
 
 beforeEach(resetStores);
 

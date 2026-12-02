@@ -3,7 +3,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { resetStores } from '../../test/resetStores';
 import { uiStore } from '../../store/uiStore';
 import { viewportStore } from '../../store/viewportStore';
-import EditorPage from '../EditorPage';
+import { MemoryRouter } from 'react-router-dom';
+import EditorPageComponent from '../EditorPage';
+
+function EditorPage() {
+  return (
+    <MemoryRouter>
+      <EditorPageComponent />
+    </MemoryRouter>
+  );
+}
 
 beforeEach(resetStores);
 

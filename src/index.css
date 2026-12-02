@@ -3,6 +3,9 @@
 /* Dark mode follows a `.dark` class on <html> so the user can override the OS setting (Phase 5). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* OS-level "reduce transparency" setting: glass surfaces fall back to solid. */
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
