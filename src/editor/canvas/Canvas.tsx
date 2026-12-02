@@ -7,8 +7,10 @@ import { viewportStore, useViewportStore } from '../../store/viewportStore';
 import { useCanvasSize } from '../interactions/useCanvasSize';
 import { usePanGesture } from '../interactions/usePanGesture';
 import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
+import { ArrowMarkers } from './ArrowMarkers';
 import { clientToCanvas } from './canvasPoint';
 import { DotGrid } from './DotGrid';
+import { EdgeLayer } from './EdgeLayer';
 import { NodeLayer } from './NodeLayer';
 
 export function Canvas() {
@@ -55,7 +57,9 @@ export function Canvas() {
       onDoubleClick={onDoubleClick}
     >
       <DotGrid />
+      <ArrowMarkers />
       <g data-testid="world" transform={viewportToSvgTransform(viewport)}>
+        <EdgeLayer />
         <NodeLayer />
       </g>
     </svg>
