@@ -8,6 +8,9 @@ interface ToolbarButtonProps {
   disabled?: boolean;
   /** For toggle buttons; renders aria-pressed. */
   pressed?: boolean;
+  /** For disclosure buttons; renders aria-expanded and aria-controls. */
+  expanded?: boolean;
+  controls?: string;
   children: ReactNode;
 }
 
@@ -17,6 +20,8 @@ export function ToolbarButton({
   onClick,
   disabled = false,
   pressed,
+  expanded,
+  controls,
   children,
 }: ToolbarButtonProps) {
   return (
@@ -24,6 +29,8 @@ export function ToolbarButton({
       type="button"
       aria-label={label}
       aria-pressed={pressed}
+      aria-expanded={expanded}
+      aria-controls={controls}
       title={shortcut ? `${label} (${shortcut})` : label}
       disabled={disabled}
       onClick={onClick}
