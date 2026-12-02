@@ -1,8 +1,27 @@
 {
   "name": "flowsketch",
+  "version": "1.0.0",
+  "description": "A diagram editor built from scratch on SVG and Canvas: pan/zoom, Bézier edges, patch-based undo/redo, auto-layout and flow playback.",
+  "license": "MIT",
+  "author": "Nishant Prabhat (https://github.com/devforDuniya)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devforDuniya/flowsketch.git"
+  },
+  "keywords": [
+    "diagram",
+    "svg",
+    "canvas",
+    "react",
+    "typescript",
+    "editor",
+    "flowchart"
+  ],
   "private": true,
-  "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -48,8 +67,5 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  },
-  "engines": {
-    "node": ">=22"
   }
 }

@@ -1,54 +1,296 @@
 # FlowSketch
 
 [![CI](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml/badge.svg)](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-FlowSketch is a browser-based diagram editor built from scratch on SVG. You can create nodes, connect them with curved edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. It uses no diagram or graph library: rendering, hit-testing, pan/zoom math and edge geometry are all hand-written, and a Canvas minimap shows the whole diagram.
+FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically and **play the flow**: particles travel each edge in dependency order. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout and flow animation are all hand-written and covered by **395 unit tests and 35 end-to-end tests**.
 
-**Live demo:** _coming soon_
+**Live demo:** _coming soon (deploying to Vercel)_
 
-> 🚧 Work in progress. This README is filled in phase by phase; screenshots and a GIF arrive with the finished editor.
+![The FlowSketch editor showing a sign-up funnel template, the properties panel and the minimap](docs/editor.png)
+
+![Inserting the CI/CD template, which builds itself, then playing the flow](docs/demo.gif)
+
+<details>
+<summary>Landing page (dark theme)</summary>
+
+![FlowSketch landing page with a self-drawing hero diagram](docs/landing.png)
+
+</details>
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Getting started](#getting-started)
+- [Architecture](#architecture)
+- [How to verify](#how-to-verify)
+- [Known limitations](#known-limitations)
+- [Author](#author) · [License](#license)
 
 ## Features
 
-_To be written as features land._
+**Canvas**
+
+- Pan with two-finger scroll or the mouse wheel, Space + drag, or middle-mouse drag.
+- Zoom with Ctrl/⌘ + wheel, trackpad pinch (including Safari's gesture events) or the toolbar. Zoom is **anchored at the cursor** and clamped to 25%–400%.
+- Dot grid that scales with zoom, plus optional 16px snap-to-grid (**G**).
+- Toolbar with the zoom %, zoom in/out, 1:1 and fit to content.
+
+**Nodes and edges**
+
+- Double-click empty space to add a node; double-click a node (or press Enter/F2) to rename it inline.
+- Four shapes (rectangle, rounded rectangle, ellipse, diamond) and an 8-color palette tested for WCAG contrast.
+- Drag from one of a node's four ports to another node. A live preview snaps to the nearest port.
+- Edges are cubic Béziers with direction-aware control points and arrowheads. There are no duplicates or self-loops, and a wide invisible hit path makes edges easy to click.
+
+**Selection and editing**
+
+- Click, Shift+click, a live marquee (Shift adds to the selection), Ctrl/⌘+A and Escape.
+- Delete, duplicate (24px offset, connecting edges included) and arrow-key nudging (1px, or 10px with Shift).
+- Properties panel for shape, fill, size and label, with "mixed" values shown honestly. For edges: reverse direction.
+- Undo/redo built on **Immer patches**. A whole drag, layout, import or template insert is **one undo step**.
+
+**Studio**
+
+- **Tidy up (L / Shift+L):** a hand-written layered (Sugiyama-style) auto-layout, animated, and a single undo step.
+- **Play the flow (P):** glowing particles travel each edge at constant speed (arc-length parameterization). Nodes pulse as the flow reaches them.
+- **Templates (T):** sign-up funnel, CI/CD pipeline and support triage. Inserted templates build themselves onto the canvas.
+
+**Files and persistence**
+
+- Debounced autosave to localStorage, flushed when the page is hidden. Invalid saved data falls back to an empty canvas with a console warning.
+- Export a standalone **SVG**, a **2× PNG** or versioned **JSON**. JSON import is validated, with error messages that name the exact problem.
+
+**Everywhere**
+
+- Light and dark themes that follow the OS (no flash on load), a liquid-glass UI, and a reduced-motion mode.
+- Keyboard-reachable nodes, screen-reader announcements and visible focus states.
+- A Canvas minimap that redraws only when something changes and stays sharp on HiDPI screens.
+- 300 nodes drag and pan at **60 fps** (measured; see [Performance](#rendering-and-performance)).
 
 ## Keyboard shortcuts
 
-_To be written._
+"Mod" is ⌘ on macOS and Ctrl elsewhere. Press **?** in the editor for this list.
 
-## Architecture
+| Action                                | Keys                                  |
+| ------------------------------------- | ------------------------------------- |
+| Pan                                   | Space + drag · middle-drag · scroll   |
+| Zoom at cursor                        | Mod + scroll · pinch                  |
+| Toggle snap to grid                   | G                                     |
+| Tidy up (left → right / top → bottom) | L / Shift + L                         |
+| Play or stop the flow                 | P                                     |
+| Insert a template                     | T                                     |
+| Add a node                            | Double-click the canvas               |
+| Rename a node                         | Double-click it · Enter · F2          |
+| Connect                               | Drag from a port to another node      |
+| Move the selection                    | Arrow keys (Shift = 10px)             |
+| Duplicate                             | Mod + D                               |
+| Delete                                | Delete · Backspace                    |
+| Select · add/remove                   | Click · Shift + click                 |
+| Select an area                        | Drag on empty space                   |
+| Select all · clear                    | Mod + A · Esc                         |
+| Undo · redo                           | Mod + Z · Mod + Shift + Z or Ctrl + Y |
+| Show shortcuts                        | ?                                     |
 
-_To be written: coordinate systems, state shape, undo/redo with Immer patches, rendering and performance decisions, tradeoffs, known limitations._
-
-## Tech stack
-
-Vite · React 19 · TypeScript (strict) · React Router · Tailwind CSS v4 · Framer Motion · Zustand + Immer · Zod · Vitest + React Testing Library · Playwright · ESLint + Prettier · GitHub Actions
+Shortcuts never fire while you're typing in a field or editing a label, or while a dialog is open.
 
 ## Getting started
 
-Requires Node.js 22 or newer (CI uses the version in `.nvmrc`).
+Requires Node.js 22 or newer. CI uses the version in [`.nvmrc`](.nvmrc).
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5173 (landing) and /editor
 ```
 
-| Command             | What it does                                         |
-| ------------------- | ---------------------------------------------------- |
-| `npm run dev`       | Start the dev server                                 |
-| `npm run build`     | Typecheck and build to `dist/`                       |
-| `npm run preview`   | Serve the production build                           |
-| `npm run lint`      | ESLint (type-aware), zero warnings allowed           |
-| `npm run typecheck` | TypeScript project build, no emit                    |
-| `npm test`          | Unit tests (Vitest)                                  |
-| `npm run test:e2e`  | End-to-end tests (Playwright, Chromium)              |
-| `npm run check`     | Lint, format check, typecheck, unit tests, and build |
+| Command             | What it does                                                         |
+| ------------------- | -------------------------------------------------------------------- |
+| `npm run dev`       | Start the dev server                                                 |
+| `npm run build`     | Typecheck and build to `dist/`                                       |
+| `npm run preview`   | Serve the production build                                           |
+| `npm run lint`      | Type-aware ESLint, zero warnings allowed                             |
+| `npm run typecheck` | TypeScript project build, no emit                                    |
+| `npm test`          | Unit tests (Vitest + React Testing Library)                          |
+| `npm run test:e2e`  | End-to-end tests (Playwright, Chromium) against the production build |
+| `npm run check`     | Lint, format check, typecheck, unit tests and build                  |
 
 First-time e2e setup: `npx playwright install chromium`.
 
+**Stack:** Vite · React 19 · TypeScript (strict, `noUncheckedIndexedAccess`) · React Router · Tailwind CSS v4 · Framer Motion (landing page only) · Zustand + Immer · Zod · Vitest + RTL · Playwright · ESLint + Prettier · GitHub Actions. Deployed as a static Vite app on Vercel.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Pure["Pure TypeScript (no React)"]
+    G[geometry/<br/>transforms · zoom · Bézier ·<br/>arc length · bounds · minimap]
+    M[model/<br/>types · palette · hit testing ·<br/>shape geometry]
+    L[layout/<br/>layered auto-layout]
+    P[persistence/<br/>Zod schema · storage · autosave]
+    X[export/<br/>SVG · PNG · JSON]
+  end
+  subgraph State["Zustand stores"]
+    D[(document<br/>undoable)]
+    V[(viewport)]
+    U[(UI: selection,<br/>gestures, dialogs)]
+  end
+  subgraph Views["React"]
+    C[Canvas · NodeView · EdgeView]
+    T[Toolbar · Panel · Minimap · Studio]
+    LP[Landing page]
+  end
+  G --> M --> D
+  L --> D
+  P <--> D
+  D --> X
+  D & V & U --> C & T
+  G & L --> LP
+```
+
+```
+src/
+  geometry/     pure math: transforms, zoom, Bézier, arc length, bounds, minimap, snap
+  model/        diagram types, palette, document helpers, hit testing, shape geometry
+  layout/       layered auto-layout
+  store/        Zustand stores: document (undo/redo), viewport, UI
+  persistence/  Zod schema, localStorage, autosave, startup restore
+  export/       standalone SVG, PNG rasterization, JSON, downloads
+  editor/       canvas, gestures, commands, shortcuts, toolbar, panel, minimap, studio
+  templates/    template graphs and insertion
+  landing/      landing page
+e2e/            Playwright specs
+```
+
+### Coordinate systems
+
+There are two spaces. **World** coordinates are where nodes live (units are px at 100%). **Screen** coordinates are CSS pixels relative to the canvas element. The viewport is three numbers:
+
+```
+screen = world × zoom + (x, y)        world = (screen − (x, y)) / zoom
+```
+
+All diagram content sits inside a single `<g transform="translate(x y) scale(zoom)">`, so panning and zooming change one attribute.
+
+**Zoom at a point.** To keep the world point under the cursor fixed, take the world point under the anchor `a`, `w = (a − o) / z`, and solve `a = w·z′ + o′`, which gives `o′ = a − w·z′`. An e2e test checks the anchor stays fixed within 1px in a real browser.
+
+The **dot grid** is one `<rect>` filled with an SVG `<pattern>` whose tile size is `16 × zoom` and whose origin is the viewport offset. That keeps the dots exactly on the snap grid at any pan or zoom.
+
+### State shape
+
+```ts
+interface DiagramDoc {
+  // undoable, autosaved, exported as JSON
+  version: 1;
+  nodes: Record<Id, DiagramNode>; // { id, x, y, width, height, label, shape, fill }
+  nodeOrder: Id[]; // paint order: later ids draw on top
+  edges: Record<Id, DiagramEdge>; // { id, source, sourcePort, target, targetPort }
+}
+```
+
+Nodes and edges are **records keyed by id** rather than arrays. With Immer, changing one node creates a new object for _that node only_, and every other node keeps its identity (structural sharing). Viewport and UI state (selection, gestures, dialogs) live in **separate stores**, so panning never notifies document subscribers and never enters undo history.
+
+### Undo/redo with Immer patches
+
+Every edit goes through one `change()` helper that calls `produceWithPatches` and pushes `{ patches, inversePatches }` onto the undo stack (capped at 200 steps). Undo applies the inverse patches; redo reapplies the forward ones. Patches are small, and applying them leaves unchanged nodes as the same objects.
+
+**Gestures as transactions.** A drag fires a pointermove every frame, and each move should _not_ become its own undo step.
+
+1. `beginTransaction()` snapshots the document. During the gesture, edits use plain `produce` and **generate no patches**.
+2. `commitTransaction()` diffs the snapshot against the final document **by reference**. Thanks to structural sharing, an untouched node costs a single `===` check, with a shallow comparison for nodes that moved away and back.
+3. The difference goes through `produceWithPatches` **once**.
+
+The result is one history entry whose size depends on how many nodes changed, not how many events fired: a 500-move drag produces a single patch. `cancelTransaction()` (Escape or `pointercancel`) restores the snapshot. Tidy up and template insertion use the same mechanism.
+
+### Rendering and performance
+
+- **`NodeLayer`** subscribes only to `nodeOrder`. Each memoized **`NodeView`** subscribes to its own node record and a boolean "am I selected", so dragging one node re-renders only that node.
+- **`EdgeView`** subscribes to its edge and its two endpoint nodes, so only edges attached to a moving node re-render.
+- **Gesture handlers** read stores with `getState()` instead of subscribing, so pointermove events never cause renders on their own. **Pointer capture** keeps drags working outside the canvas.
+- **Hovering costs nothing.** Ports show and hide with CSS (`group-hover`, plus a `data-connecting` attribute on the canvas), with no React state per hover.
+- **The minimap** redraws in `requestAnimationFrame` only when the document, viewport, selection or theme changes, with no idle loop. Its backing store is sized by `devicePixelRatio`, and it re-arms on DPR changes.
+- **Measured** on a 300-node, 285-edge diagram:
+  - A unit test counts real `NodeShape` renders. Dragging one node for 20 moves renders only that node (at most 21 times), and 40 pan/zoom events render **zero** nodes.
+  - An e2e test uses a `MutationObserver`. A drag changes exactly **1 node and its 2 edges**, and pan/zoom changes **none**.
+  - Frame time at p95 is **16.8 ms for dragging and 16.7 ms for pan/zoom** (60 fps) on a laptop. CI asserts a looser 100 ms so slower machines don't flake.
+- **Bundle splitting:** Framer Motion is only in the landing chunk. The editor chunk is about 16 kB gzipped.
+
+### Hand-written algorithms
+
+| Problem                      | Approach                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edge shape                   | Control points sit along each port's outward direction, offset by half the endpoint distance (clamped to 40–160px), so edges leave and enter nodes perpendicular to their sides.                                                            |
+| Exact edge bounds            | Solve the derivative's quadratic per axis to find the curve's extremes. Export viewBoxes and fit-to-content include edges that bulge past nodes.                                                                                            |
+| Port and marquee hit testing | Geometry on world coordinates, not `elementFromPoint`: O(nodes × 4), testable without a browser, and unaffected by whatever is drawn on top.                                                                                                |
+| Auto-layout                  | DFS cycle removal → longest-path layering (Kahn's algorithm) → barycenter crossing reduction (stable, with a tie-break that keeps loop-backs clear of sibling nodes) → coordinates from real node sizes, anchored to the previous position. |
+| Constant-speed particles     | A cubic's `t` isn't proportional to distance. A cumulative arc-length table plus binary search maps distance to `t`.                                                                                                                        |
+| Flow schedule                | Dijkstra-style arrival times with edge durations proportional to arc length. Cycle-safe, and starts from the roots of the selected subgraph.                                                                                                |
+| PNG export                   | Render the standalone SVG onto an offscreen canvas at 2×, scaling down only when a side would exceed 8192px.                                                                                                                                |
+
+### Persistence and validation
+
+Autosave, JSON export and JSON import all use the **same versioned `DiagramDoc`**, validated by the same Zod parser. Beyond field types, it checks that ids match their keys, `nodeOrder` lists every node exactly once, and edges join two different existing nodes without duplicates. A type-level assertion fails `tsc` if the schema and the TypeScript type drift apart. Restoring happens once in `main.tsx`, before the first render.
+
+### Accessibility
+
+- **Keyboard access:** nodes are Tab stops (`role="button"`, in paint order) with a `:focus-visible` ring. Arrow keys, Enter, F2 and Delete work on the selection.
+- **Screen readers:** a polite live region announces selection changes. The canvas is a labeled `group` (not `img`, whose children would be hidden from assistive tech) and has a usage description.
+- **Dialogs:** native `<dialog>` with `showModal()` provides the focus trap, Escape handling and an inert page behind it.
+- **Contrast:** label text on every fill is at least 4.5:1, and outlines and selection at least 3:1 on both themes. Tests enforce both.
+- **Reduced motion and transparency:** honored throughout (`prefers-reduced-motion`, `prefers-reduced-transparency`).
+
+### Tradeoffs
+
+- **SVG over Canvas for the diagram.** SVG gives free hit-testing on shapes, crisp text, accessibility and trivial export, at the cost of DOM size for very large diagrams. Canvas is used where those benefits don't matter: the minimap.
+- **Records keyed by id plus `nodeOrder`, instead of an array.** This gives O(1) lookups and structural sharing. Paint order is kept separately.
+- **Patches over snapshots.** Smaller history, and undo leaves unchanged nodes as the same objects. The cost is that undo/redo is paused mid-gesture, since the stacks describe committed documents.
+- **The exporter builds a string instead of rendering React components to markup.** Live components carry classes, handlers and selection state; a standalone file needs presentation attributes only.
+
+### CI and deployment
+
+GitHub Actions runs lint, format check, typecheck, unit tests and build, then Playwright inside Microsoft's container (browsers preinstalled) against the production build. `vercel.json` rewrites every path to `index.html`, so deep links like `/editor` survive a refresh. It also sets immutable caching for hashed assets and basic security headers.
+
 ## How to verify
 
-_To be written: numbered manual steps with the expected result for each feature._
+Run `npm run dev` and open http://localhost:5173.
+
+1. **Landing page.** Load `/`. The hero diagram builds itself, particles start flowing, then **Open editor** appears. Scroll down: feature cards reveal, and _How it works_ scrubs with scroll (nodes, then edges, then a particle). Narrow the window below 640px: the hero switches to a top-to-bottom layout.
+2. **Create a node.** In `/editor`, double-click empty space. A "New node" appears centered on the pointer, selected.
+3. **Drag.** Drag the node, including off the window and back; it keeps following. Press **Esc** mid-drag and it returns to where it started. After a normal drag, one **Mod+Z** puts it back.
+4. **Pan and zoom.** Scroll or two-finger scroll to pan. Hold **Space** and drag to pan. **Mod + scroll** over a node's corner: that corner stays under the cursor, and the toolbar % updates. The −/+ buttons stop at 25% and 400%; **1:1** returns to 100%; **Fit to content** frames everything.
+5. **Snap.** Press **G**. The snap button lights up, and drags and new nodes land on grid dots.
+6. **Connect.** Hover a node to see its ports, then drag from one to another node. A dashed preview snaps to the target port, and releasing creates one edge with an arrowhead. Doing it again creates no duplicate, and releasing on empty space creates nothing.
+7. **Select.** Drag on empty space to draw a marquee and select every node it touches. Shift+click toggles a node; **Mod+A** selects all; **Esc** clears.
+8. **Keyboard edits.** With nodes selected: arrows nudge 1px (Shift = 10px), **Mod+D** duplicates 24px down-right with connecting edges, and **Delete** removes them with their edges. **Mod+Z** / **Mod+Shift+Z** undo and redo.
+9. **Rename.** Double-click a node and type `g`, Backspace and `?`: only the label changes, and no shortcuts fire. **Enter** saves; **Esc** cancels.
+10. **Properties.** Select a node and change its shape, fill and size in the panel. Each change is one undo step. Select two different nodes to see "(mixed)". Select an edge and click **Reverse direction**.
+11. **Templates, layout and playback.** Press **T** and choose _CI/CD pipeline_: it builds itself and is framed clear of the panels. Press **Esc**, then **P**: particles flow from "Push to main" through the checks. Scramble some nodes and press **L**: they glide into layers, and one **Mod+Z** restores them.
+12. **Autosave.** Reload immediately after an edit: everything comes back. In DevTools, run `localStorage.setItem('flowsketch:diagram','{"version":1,"nodes":"x"}')` and reload: you get an empty canvas and one `[FlowSketch]` warning.
+13. **Export and import.** Use **Export → SVG** (opens in any browser, tightly framed), **PNG (2×)** and **JSON**. Clear the canvas, then **Import JSON** the exported file to restore it; **Mod+Z** undoes the import. Importing a non-JSON file shows a red notice naming the file and the problem.
+14. **Minimap.** Click or drag on the bottom-right minimap to move the view. It's sharp on retina screens.
+15. **Theme and accessibility.** Toggle the moon/sun icon, then reload: no flash of the wrong theme. **Tab** reaches nodes (dashed focus ring); **Enter** renames; **?** opens the shortcuts dialog. Turn on reduced motion: animations become still.
+16. **Deep link.** Run `npm run build && npm run preview`, open `/editor` and refresh. The editor still loads.
+
+Automated checks:
+
+```bash
+npm run check        # lint, format, typecheck, 395 unit tests, build
+npm run test:e2e     # 35 Playwright tests, including the 300-node performance check
+```
+
+## Known limitations
+
+- **One diagram per browser.** It lives in localStorage; there are no accounts, sync or collaboration.
+- **Long edges** that span several layers aren't routed around nodes in between: the layout uses no dummy nodes, so such an edge can pass behind a node.
+- **Long labels** don't wrap; they overflow the node.
+- **Touch screens:** single-finger dragging works, but two-finger touch panning isn't implemented.
+- **Safari pinch-zoom** is handled through WebKit gesture events, but e2e tests run in Chromium only.
+- **Arrow-key nudges** are one undo step each; holding an arrow key creates many steps.
+- **No Content Security Policy yet.** The inline no-flash theme script would need a hash kept in sync.
+- **Zod is in the main chunk**, because the saved diagram is validated at startup. It could be split out by deferring validation.
+- **The minimap is hidden below 640px.**
 
 ## Author
 
