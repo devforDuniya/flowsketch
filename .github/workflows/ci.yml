@@ -33,6 +33,11 @@ jobs:
     name: End-to-end (Playwright, Chromium)
     runs-on: ubuntu-latest
     needs: checks
+    # Microsoft's image ships the browsers and their system libraries, which
+    # saves the ~5-minute apt install that `playwright install --with-deps`
+    # needs on a bare runner. Keep the tag equal to @playwright/test's version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,7 +45,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Upload Playwright report
         if: failure()
