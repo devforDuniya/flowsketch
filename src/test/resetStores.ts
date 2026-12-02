@@ -8,5 +8,14 @@ import { viewportStore } from '../store/viewportStore';
 export function resetStores(): void {
   documentStore.getState().loadDocument(createEmptyDoc());
   viewportStore.setState({ viewport: IDENTITY_VIEWPORT, canvasSize: { width: 800, height: 600 } });
-  uiStore.setState({ selectedNodeIds: new Set(), snapToGrid: false, spaceHeld: false });
+  uiStore.setState({
+    selectedNodeIds: new Set(),
+    selectedEdgeIds: new Set(),
+    snapToGrid: false,
+    spaceHeld: false,
+    editingNodeId: null,
+    connection: null,
+    marquee: null,
+    shortcutsOpen: false,
+  });
 }
