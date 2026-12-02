@@ -148,6 +148,44 @@ describe('reverseEdges', () => {
   });
 });
 
+describe('setEdgePorts', () => {
+  it('re-attaches edges to new ports in one undo step', () => {
+    const { store, a, b } = storeWithTwoNodes();
+    const id =
+      store.getState().connect({ source: a, sourcePort: 'top', target: b, targetPort: 'top' }) ??
+      '';
+    store.getState().setEdgePorts(new Map([[id, { sourcePort: 'right', targetPort: 'left' }]]));
+    expect(store.getState().doc.edges[id]).toMatchObject({
+      sourcePort: 'right',
+      targetPort: 'left',
+    });
+    store.getState().undo();
+    expect(store.getState().doc.edges[id]).toMatchObject({ sourcePort: 'top', targetPort: 'top' });
+  });
+});
+
+describe('insertDocument', () => {
+  it('adds a copy of another document with fresh ids, offset, as one undo step', () => {
+    const { store, a, b } = storeWithTwoNodes();
+    const source = createTestStore();
+    const x = source.getState().addNode({ center: { x: 80, y: 32 }, label: 'X' });
+    const y = source.getState().addNode({ center: { x: 480, y: 32 }, label: 'Y' });
+    source.getState().connect({ source: x, sourcePort: 'right', target: y, targetPort: 'left' });
+
+    const before = store.getState().past.length;
+    const inserted = store.getState().insertDocument(source.getState().doc, { x: 1000, y: 500 });
+    const { doc } = store.getState();
+    expect(inserted.nodeIds).toHaveLength(2);
+    expect(inserted.nodeIds).not.toContain(a);
+    expect(doc.nodeOrder).toEqual([a, b, ...inserted.nodeIds]);
+    expect(doc.nodes[inserted.nodeIds[0] ?? '']).toMatchObject({ label: 'X', x: 1000, y: 500 });
+    expect(Object.values(doc.edges)).toContainEqual(
+      expect.objectContaining({ source: inserted.nodeIds[0], target: inserted.nodeIds[1] }),
+    );
+    expect(store.getState().past).toHaveLength(before + 1);
+  });
+});
+
 describe('deleteElements', () => {
   it('removes a node together with every edge attached to it', () => {
     const { store, a, b } = storeWithTwoNodes();

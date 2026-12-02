@@ -50,16 +50,28 @@ export interface FitOptions {
    * node doesn't blow it up to 400%.
    */
   maxZoom?: number;
+  /**
+   * Screen space covered by floating UI (toolbar, side panels) on each side.
+   * Content is framed in the area that remains, so it isn't hidden behind them.
+   */
+  insets?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
 }
 
-/** Viewport that centres `content` (world rect) in a canvas of `canvas` size (screen px). */
+/** Viewport that centres `content` (world rect) in a canvas of `canvas` size (screen px), minus any insets. */
 export function fitRectInViewport(
   content: Rect,
   canvas: Size,
-  { padding = 48, maxZoom = 1 }: FitOptions = {},
+  { padding = 48, maxZoom = 1, insets = {} }: FitOptions = {},
 ): Viewport {
-  const availableWidth = Math.max(1, canvas.width - padding * 2);
-  const availableHeight = Math.max(1, canvas.height - padding * 2);
+  const { top = 0, right = 0, bottom = 0, left = 0 } = insets;
+  const area = {
+    x: left,
+    y: top,
+    width: Math.max(1, canvas.width - left - right),
+    height: Math.max(1, canvas.height - top - bottom),
+  };
+  const availableWidth = Math.max(1, area.width - padding * 2);
+  const availableHeight = Math.max(1, area.height - padding * 2);
   const zoom = clampZoom(
     Math.min(
       availableWidth / Math.max(content.width, 1),
@@ -71,7 +83,7 @@ export function fitRectInViewport(
   const centerY = content.y + content.height / 2;
   return {
     zoom,
-    x: canvas.width / 2 - centerX * zoom,
-    y: canvas.height / 2 - centerY * zoom,
+    x: area.x + area.width / 2 - centerX * zoom,
+    y: area.y + area.height / 2 - centerY * zoom,
   };
 }

@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { isInteractiveControl, isTypingTarget } from '../../lib/isTypingTarget';
 import { uiStore } from '../../store/uiStore';
+import { playbackStore, togglePlayback } from '../studio/playbackStore';
+import { finishTidyUp, tidyUp } from '../studio/tidyUp';
 import {
   renameSelectedNode,
   deleteSelection,
@@ -35,7 +37,16 @@ export function handleShortcut(event: KeyboardEvent): boolean {
     case 'Backspace':
       return deleteSelection();
     case 'Escape':
-      uiStore.getState().clearSelection();
+      // First Escape stops a playing flow; the next clears the selection.
+      if (playbackStore.getState().schedule) playbackStore.getState().stop();
+      else uiStore.getState().clearSelection();
+      return true;
+    case 'l':
+      return tidyUp(event.shiftKey ? 'TB' : 'LR');
+    case 'p':
+      return togglePlayback();
+    case 't':
+      uiStore.getState().setTemplatesOpen(true);
       return true;
     case 'Enter':
     case 'F2':
@@ -69,11 +80,12 @@ export function useEditorShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isTypingTarget(event.target)) return;
-      const { shortcutsOpen, editingNodeId } = uiStore.getState();
-      if (shortcutsOpen || editingNodeId !== null) return;
+      const { shortcutsOpen, templatesOpen, editingNodeId } = uiStore.getState();
+      if (shortcutsOpen || templatesOpen || editingNodeId !== null) return;
       // Enter and Space activate a focused button or link; leave them be.
       if ((event.key === 'Enter' || event.key === ' ') && isInteractiveControl(event.target))
         return;
+      finishTidyUp();
       if (handleShortcut(event)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);

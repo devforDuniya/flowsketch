@@ -23,6 +23,7 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
   const source = useDocumentStore((s) => (edge ? s.doc.nodes[edge.source] : undefined));
   const target = useDocumentStore((s) => (edge ? s.doc.nodes[edge.target] : undefined));
   const selected = useUiStore((s) => s.selectedEdgeIds.has(id));
+  const enterDelay = useUiStore((s) => s.entering.get(id));
   if (!edge || !source || !target) return null;
 
   const d = curveToPath(
@@ -51,6 +52,10 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
         strokeWidth={selected ? 2.5 : 1.75}
         markerEnd={`url(#${selected ? ARROW_MARKER_SELECTED_ID : ARROW_MARKER_ID})`}
         pointerEvents="none"
+        // Entrance: pathLength=1 lets the dash animation draw the line from 0 to 1.
+        pathLength={enterDelay === undefined ? undefined : 1}
+        className={enterDelay === undefined ? undefined : 'fs-edge-enter'}
+        style={enterDelay === undefined ? undefined : { animationDelay: `${enterDelay}ms` }}
       />
       {/* Wide transparent twin of the path: makes a thin curve easy to click. */}
       <path

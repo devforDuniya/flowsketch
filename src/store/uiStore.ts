@@ -35,6 +35,12 @@ export interface UiStore {
   shortcutsOpen: boolean;
   /** Message shown in the notice area (import results, export failures). */
   notice: Notice | null;
+  templatesOpen: boolean;
+  /**
+   * Nodes and edges playing their entrance animation, with a start delay in
+   * ms (staggered so a template "builds itself"). Cleared after it finishes.
+   */
+  entering: ReadonlyMap<Id, number>;
 
   /** Replaces the whole selection. */
   setSelection: (nodeIds: Iterable<Id>, edgeIds?: Iterable<Id>) => void;
@@ -53,6 +59,8 @@ export interface UiStore {
   setMarquee: (marquee: Rect | null) => void;
   setShortcutsOpen: (open: boolean) => void;
   setNotice: (notice: Notice | null) => void;
+  setTemplatesOpen: (open: boolean) => void;
+  setEntering: (entering: ReadonlyMap<Id, number>) => void;
 }
 
 const EMPTY: ReadonlySet<Id> = new Set();
@@ -75,6 +83,8 @@ export function createUiStore() {
     marquee: null,
     shortcutsOpen: false,
     notice: null,
+    templatesOpen: false,
+    entering: new Map(),
 
     setSelection(nodeIds, edgeIds = []) {
       set({ selectedNodeIds: new Set(nodeIds), selectedEdgeIds: new Set(edgeIds) });
@@ -138,6 +148,14 @@ export function createUiStore() {
 
     setNotice(notice) {
       set({ notice });
+    },
+
+    setTemplatesOpen(open) {
+      set({ templatesOpen: open });
+    },
+
+    setEntering(entering) {
+      set({ entering });
     },
   }));
 }
