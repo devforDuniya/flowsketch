@@ -6,6 +6,7 @@ import { documentStore } from '../store/documentStore';
 import { uiStore } from '../store/uiStore';
 import { viewportStore } from '../store/viewportStore';
 import { finishTidyUp } from '../editor/studio/tidyUp';
+import { chromeInsets } from '../editor/ui/chromeInsets';
 import { buildTemplate, type TemplateSpec } from './templates';
 
 /** Gap between existing content and an inserted template. */
@@ -72,7 +73,10 @@ export function insertTemplate(spec: TemplateSpec): { nodeIds: Id[]; edgeIds: Id
   const bounds = unionRects(rects);
   const { viewport: from, canvasSize } = viewportStore.getState();
   if (bounds && canvasSize.width > 0) {
-    const to = fitRectInViewport(bounds, canvasSize, { padding: 96 });
+    const to = fitRectInViewport(bounds, canvasSize, {
+      padding: 48,
+      insets: chromeInsets(canvasSize),
+    });
     const frame = (t: number) => {
       viewportStore.getState().setViewport({
         x: lerp(from.x, to.x, t),

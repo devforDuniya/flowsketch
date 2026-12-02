@@ -105,4 +105,11 @@ describe('fitRectInViewport (fit to content)', () => {
     const viewport = fitRectInViewport({ x: 0, y: 0, width: 100_000, height: 100 }, canvas);
     expect(viewport.zoom).toBe(MIN_ZOOM);
   });
+
+  it('centres content in the area left free by insets (e.g. a side panel)', () => {
+    const content = { x: 0, y: 0, width: 100, height: 100 };
+    const viewport = fitRectInViewport(content, canvas, { insets: { right: 300, left: 100 } });
+    // Free area spans x 100–700; its centre (400) shows the content's centre (50).
+    expect(worldToScreen({ x: 50, y: 50 }, viewport).x).toBeCloseTo(400);
+  });
 });
