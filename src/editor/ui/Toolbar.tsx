@@ -4,6 +4,7 @@ import { docContentBounds } from '../../model/doc';
 import { documentStore, useDocumentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { viewportStore, useViewportStore } from '../../store/viewportStore';
+import { ExportMenu, ImportButton } from './FileControls';
 import { GLASS_SURFACE } from './glass';
 import {
   FitIcon,
@@ -33,7 +34,7 @@ export function Toolbar() {
       <div
         role="group"
         aria-label="Canvas controls"
-        className={`pointer-events-auto flex items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
+        className={`pointer-events-auto flex max-w-full items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
       >
         <Link
           to="/"
@@ -98,6 +99,9 @@ export function Toolbar() {
         >
           <KeyboardIcon />
         </ToolbarButton>
+        <Divider />
+        <ImportButton />
+        <ExportMenu />
       </div>
     </div>
   );

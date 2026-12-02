@@ -15,6 +15,11 @@ export interface ConnectionDraft {
   target: PortRef | null;
 }
 
+export interface Notice {
+  kind: 'success' | 'error';
+  message: string;
+}
+
 /** Transient editor state: not undoable, not saved. */
 export interface UiStore {
   selectedNodeIds: ReadonlySet<Id>;
@@ -28,6 +33,8 @@ export interface UiStore {
   /** Marquee rectangle in world coordinates while dragging one. */
   marquee: Rect | null;
   shortcutsOpen: boolean;
+  /** Message shown in the notice area (import results, export failures). */
+  notice: Notice | null;
 
   /** Replaces the whole selection. */
   setSelection: (nodeIds: Iterable<Id>, edgeIds?: Iterable<Id>) => void;
@@ -45,6 +52,7 @@ export interface UiStore {
   setConnection: (connection: ConnectionDraft | null) => void;
   setMarquee: (marquee: Rect | null) => void;
   setShortcutsOpen: (open: boolean) => void;
+  setNotice: (notice: Notice | null) => void;
 }
 
 const EMPTY: ReadonlySet<Id> = new Set();
@@ -66,6 +74,7 @@ export function createUiStore() {
     connection: null,
     marquee: null,
     shortcutsOpen: false,
+    notice: null,
 
     setSelection(nodeIds, edgeIds = []) {
       set({ selectedNodeIds: new Set(nodeIds), selectedEdgeIds: new Set(edgeIds) });
@@ -125,6 +134,10 @@ export function createUiStore() {
 
     setShortcutsOpen(open) {
       set({ shortcutsOpen: open });
+    },
+
+    setNotice(notice) {
+      set({ notice });
     },
   }));
 }

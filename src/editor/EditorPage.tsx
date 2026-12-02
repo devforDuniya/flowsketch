@@ -3,6 +3,7 @@ import { EmptyHint } from './canvas/EmptyHint';
 import { LabelEditor } from './canvas/LabelEditor';
 import { useEditorShortcuts } from './interactions/useEditorShortcuts';
 import { useSpaceToPan } from './interactions/useSpaceToPan';
+import { NoticeArea } from './ui/NoticeArea';
 import { ShortcutsDialog } from './ui/ShortcutsDialog';
 import { Toolbar } from './ui/Toolbar';
 
@@ -18,6 +19,7 @@ export default function EditorPage() {
       <LabelEditor />
       <Toolbar />
       <ShortcutsDialog />
+      <NoticeArea />
     </main>
   );
 }

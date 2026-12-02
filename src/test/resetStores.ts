@@ -17,5 +17,6 @@ export function resetStores(): void {
     connection: null,
     marquee: null,
     shortcutsOpen: false,
+    notice: null,
   });
 }
