@@ -13,7 +13,7 @@ async function createLabelledNode(page: Page, x: number, y: number, label: strin
 }
 
 async function exportAs(page: Page, option: string) {
-  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: option }).click();
   const download = await downloadPromise;
