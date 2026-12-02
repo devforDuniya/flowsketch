@@ -31,6 +31,52 @@ body,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Template entrance: nodes pop in, edges draw themselves (stroke-dashoffset). */
+@keyframes fs-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fs-edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fs-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fs-node-enter {
+  animation: fs-node-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fs-edge-enter {
+  stroke-dasharray: 1;
+  animation: fs-edge-draw 520ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.fs-fade-enter {
+  animation: fs-fade-in 260ms ease-out both;
 }

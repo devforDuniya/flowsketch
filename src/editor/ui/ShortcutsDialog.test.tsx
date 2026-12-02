@@ -17,7 +17,14 @@ function renderEditor() {
   );
 }
 
-const dialog = () => screen.getByRole<HTMLDialogElement>('dialog', { hidden: true });
+/** Closed dialogs have no computable accessible name (their heading is hidden), so match the heading text. */
+function dialog(): HTMLDialogElement {
+  const match = screen
+    .getAllByRole<HTMLDialogElement>('dialog', { hidden: true })
+    .find((element) => element.querySelector('h2')?.textContent === 'Keyboard shortcuts');
+  if (!match) throw new Error('shortcuts dialog not rendered');
+  return match;
+}
 
 describe('keyboard shortcuts dialog', () => {
   it('opens with ? and lists the shortcuts', () => {

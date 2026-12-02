@@ -45,6 +45,9 @@ export function handleShortcut(event: KeyboardEvent): boolean {
       return tidyUp(event.shiftKey ? 'TB' : 'LR');
     case 'p':
       return togglePlayback();
+    case 't':
+      uiStore.getState().setTemplatesOpen(true);
+      return true;
     case 'Enter':
     case 'F2':
       return renameSelectedNode();
@@ -77,8 +80,8 @@ export function useEditorShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isTypingTarget(event.target)) return;
-      const { shortcutsOpen, editingNodeId } = uiStore.getState();
-      if (shortcutsOpen || editingNodeId !== null) return;
+      const { shortcutsOpen, templatesOpen, editingNodeId } = uiStore.getState();
+      if (shortcutsOpen || templatesOpen || editingNodeId !== null) return;
       // Enter and Space activate a focused button or link; leave them be.
       if ((event.key === 'Enter' || event.key === ' ') && isInteractiveControl(event.target))
         return;

@@ -26,6 +26,7 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
   const node = useDocumentStore((s) => s.doc.nodes[id]);
   const selected = useUiStore((s) => s.selectedNodeIds.has(id));
   const editing = useUiStore((s) => s.editingNodeId === id);
+  const enterDelay = useUiStore((s) => s.entering.get(id));
   const onPointerDown = useNodeDrag(id);
   if (!node) return null;
 
@@ -70,26 +71,33 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
         pointerEvents="none"
         className="opacity-0 group-focus-visible:opacity-100"
       />
-      <NodeShape
-        shape={node.shape}
-        width={node.width}
-        height={node.height}
-        fill={swatch.fill}
-        stroke={selected ? SELECTION_COLOR : swatch.stroke}
-        strokeWidth={selected ? 2.5 : 1.5}
-      />
-      <text
-        x={node.width / 2}
-        y={node.height / 2}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize={14}
-        fill={NODE_TEXT_COLOR}
-        pointerEvents="none"
-        visibility={editing ? 'hidden' : undefined}
+      {/* Inner group: entrance animation uses CSS transform, which would
+          otherwise override the outer group's translate() attribute. */}
+      <g
+        className={enterDelay === undefined ? undefined : 'fs-node-enter'}
+        style={enterDelay === undefined ? undefined : { animationDelay: `${enterDelay}ms` }}
       >
-        {node.label}
-      </text>
+        <NodeShape
+          shape={node.shape}
+          width={node.width}
+          height={node.height}
+          fill={swatch.fill}
+          stroke={selected ? SELECTION_COLOR : swatch.stroke}
+          strokeWidth={selected ? 2.5 : 1.5}
+        />
+        <text
+          x={node.width / 2}
+          y={node.height / 2}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={14}
+          fill={NODE_TEXT_COLOR}
+          pointerEvents="none"
+          visibility={editing ? 'hidden' : undefined}
+        >
+          {node.label}
+        </text>
+      </g>
       <Ports nodeId={id} width={node.width} height={node.height} visible={selected} />
     </g>
   );

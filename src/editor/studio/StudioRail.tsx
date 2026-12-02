@@ -1,4 +1,5 @@
 import { useDocumentStore } from '../../store/documentStore';
+import { uiStore } from '../../store/uiStore';
 import { GLASS_SURFACE } from '../ui/glass';
 import { ToolbarButton } from '../ui/ToolbarButton';
 import { togglePlayback, usePlaybackStore } from './playbackStore';
@@ -16,6 +17,15 @@ const iconProps = {
   'aria-hidden': true,
   focusable: false,
 };
+
+const TemplatesIcon = () => (
+  <svg {...iconProps}>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <path d="M17.5 14v7M14 17.5h7" />
+  </svg>
+);
 
 const TidyIcon = () => (
   <svg {...iconProps}>
@@ -40,7 +50,7 @@ const StopIcon = () => (
 
 /**
  * Left-hand rail for the "studio" tools: auto-layout and flow playback
- * (templates join later). Same glass surface and button component as the
+ * . Same glass surface and button component as the
  * main toolbar.
  */
 export function StudioRail() {
@@ -54,6 +64,15 @@ export function StudioRail() {
         aria-label="Studio tools"
         className={`pointer-events-auto flex flex-col items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
       >
+        <ToolbarButton
+          label="Templates"
+          shortcut="T"
+          onClick={() => {
+            uiStore.getState().setTemplatesOpen(true);
+          }}
+        >
+          <TemplatesIcon />
+        </ToolbarButton>
         <ToolbarButton
           label="Tidy up layout"
           shortcut="L"

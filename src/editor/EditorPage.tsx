@@ -1,4 +1,5 @@
 import { Canvas } from './canvas/Canvas';
+import { TemplatesDialog } from '../templates/TemplatesDialog';
 import { StudioRail } from './studio/StudioRail';
 import { EmptyHint } from './canvas/EmptyHint';
 import { LabelEditor } from './canvas/LabelEditor';
@@ -31,6 +32,7 @@ export default function EditorPage() {
       <Minimap />
       <PropertiesPanel />
       <ShortcutsDialog />
+      <TemplatesDialog />
       <NoticeArea />
     </main>
   );

@@ -22,5 +22,7 @@ export function resetStores(): void {
     marquee: null,
     shortcutsOpen: false,
     notice: null,
+    templatesOpen: false,
+    entering: new Map(),
   });
 }
