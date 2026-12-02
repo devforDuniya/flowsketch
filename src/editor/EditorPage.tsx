@@ -1,4 +1,5 @@
 import { Canvas } from './canvas/Canvas';
+import { StudioRail } from './studio/StudioRail';
 import { EmptyHint } from './canvas/EmptyHint';
 import { LabelEditor } from './canvas/LabelEditor';
 import { useEditorShortcuts } from './interactions/useEditorShortcuts';
@@ -26,6 +27,7 @@ export default function EditorPage() {
       <EmptyHint />
       <LabelEditor />
       <Toolbar />
+      <StudioRail />
       <Minimap />
       <PropertiesPanel />
       <ShortcutsDialog />

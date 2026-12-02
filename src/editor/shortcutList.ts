@@ -24,6 +24,9 @@ export function shortcutGroups(mod = modKeyLabel()): ShortcutGroup[] {
         { action: 'Pan', keys: [['Space', 'Drag'], ['Middle-drag'], ['Scroll']] },
         { action: 'Zoom at cursor', keys: [[mod, 'Scroll'], ['Pinch']] },
         { action: 'Toggle snap to grid', keys: [['G']] },
+        { action: 'Tidy up (left to right)', keys: [['L']] },
+        { action: 'Tidy up (top to bottom)', keys: [['Shift', 'L']] },
+        { action: 'Play / stop flow', keys: [['P']] },
       ],
     },
     {

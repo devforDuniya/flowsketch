@@ -11,6 +11,8 @@ import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
 import { ArrowMarkers } from './ArrowMarkers';
 import { ConnectionPreview } from './ConnectionPreview';
 import { clientToCanvas } from './canvasPoint';
+import { FlowOverlay } from '../studio/FlowOverlay';
+import { finishTidyUp } from '../studio/tidyUp';
 import { DotGrid } from './DotGrid';
 import { EdgeLayer } from './EdgeLayer';
 import { Marquee } from './Marquee';
@@ -65,6 +67,10 @@ export function Canvas() {
       aria-describedby="canvas-help"
       className={`block h-full w-full touch-none select-none ${cursor}`}
       onPointerDown={onPointerDown}
+      // Capture phase: finish any running layout animation before a node,
+      // port or the canvas handles the press, so gestures never interleave
+      // with its transaction.
+      onPointerDownCapture={finishTidyUp}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
       data-connecting={connecting || undefined}
@@ -73,6 +79,7 @@ export function Canvas() {
       <ArrowMarkers />
       <g data-testid="world" transform={viewportToSvgTransform(viewport)}>
         <EdgeLayer />
+        <FlowOverlay />
         <NodeLayer />
         <ConnectionPreview />
         <Marquee />
