@@ -74,6 +74,13 @@ export interface DocumentActions {
    * skipped if its reverse already exists, which would create a duplicate.
    */
   reverseEdges: (ids: readonly Id[]) => void;
+  /** Re-attaches edges to different ports (used by auto-layout). */
+  setEdgePorts: (ports: ReadonlyMap<Id, { sourcePort: PortSide; targetPort: PortSide }>) => void;
+  /**
+   * Adds every node and edge of `doc` (e.g. a template) with fresh ids,
+   * shifted by `offset`, as one undo step. Returns the new ids.
+   */
+  insertDocument: (doc: DiagramDoc, offset: Point) => { nodeIds: Id[]; edgeIds: Id[] };
   /** Removes nodes and edges; edges attached to removed nodes go too. */
   deleteElements: (selection: { nodeIds?: readonly Id[]; edgeIds?: readonly Id[] }) => void;
   /** Copies nodes (offset diagonally) and the edges between them. Returns the new node ids. */
@@ -215,6 +222,39 @@ export function createDocumentStore({
             [edge.sourcePort, edge.targetPort] = [edge.targetPort, edge.sourcePort];
           }
         });
+      },
+
+      setEdgePorts(ports) {
+        change((d) => {
+          for (const [id, { sourcePort, targetPort }] of ports) {
+            const edge = d.edges[id];
+            if (!edge) continue;
+            edge.sourcePort = sourcePort;
+            edge.targetPort = targetPort;
+          }
+        });
+      },
+
+      insertDocument(source, offset) {
+        const nodeIds = new Map(source.nodeOrder.map((id) => [id, createId()]));
+        const edgeIds: Id[] = [];
+        change((d) => {
+          for (const [oldId, newId] of nodeIds) {
+            const node = source.nodes[oldId];
+            if (!node) continue;
+            d.nodes[newId] = { ...node, id: newId, x: node.x + offset.x, y: node.y + offset.y };
+            d.nodeOrder.push(newId);
+          }
+          for (const edge of Object.values(source.edges)) {
+            const from = nodeIds.get(edge.source);
+            const to = nodeIds.get(edge.target);
+            if (from === undefined || to === undefined || from === to) continue;
+            const id = createId();
+            d.edges[id] = { ...edge, id, source: from, target: to };
+            edgeIds.push(id);
+          }
+        });
+        return { nodeIds: [...nodeIds.values()], edgeIds };
       },
 
       deleteElements({ nodeIds = [], edgeIds = [] }) {
