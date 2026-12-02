@@ -160,8 +160,10 @@ function LabelField({ nodeId, label }: { nodeId: string; label: string }) {
   );
 }
 
-const actionButton =
-  'flex-1 rounded-lg border border-slate-900/10 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10';
+// Colour is passed separately: two text-* utilities on one element resolve by
+// stylesheet order, not class order, so "add a red class" doesn't override.
+const actionButton = (color: string) =>
+  `flex-1 rounded-lg border border-slate-900/10 px-3 py-1.5 text-sm font-medium hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:border-white/10 dark:hover:bg-white/10 ${color}`;
 
 /**
  * Edits the current selection. Every control writes through the document
@@ -272,7 +274,7 @@ export function PropertiesPanel() {
           {edgeIds.length > 0 && (
             <button
               type="button"
-              className={actionButton}
+              className={actionButton('text-slate-700 dark:text-slate-200')}
               onClick={() => {
                 documentStore.getState().reverseEdges(edgeIds);
               }}
@@ -282,7 +284,7 @@ export function PropertiesPanel() {
           )}
           <button
             type="button"
-            className={`${actionButton} text-red-700 dark:text-red-300`}
+            className={actionButton('text-red-700 dark:text-red-300')}
             onClick={deleteSelection}
           >
             Delete
