@@ -29,6 +29,9 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // The document stores nodes and edges in id-keyed records (JSON-friendly,
+      // structurally shared by Immer), so deleting by id is the intended operation.
+      '@typescript-eslint/no-dynamic-delete': 'off',
     },
   },
   {
