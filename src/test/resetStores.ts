@@ -25,6 +25,7 @@ export function resetStores(): void {
     shortcutsOpen: false,
     notice: null,
     templatesOpen: false,
+    widgetMenuOpen: false,
     entering: new Map(),
   });
 }

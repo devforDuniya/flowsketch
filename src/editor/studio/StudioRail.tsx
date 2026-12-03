@@ -1,5 +1,6 @@
 import { useDocumentStore } from '../../store/documentStore';
 import { uiStore } from '../../store/uiStore';
+import { WidgetMenu } from '../../widgets/WidgetMenu';
 import { GLASS_SURFACE } from '../ui/glass';
 import { ToolbarButton } from '../ui/ToolbarButton';
 import { togglePlayback, usePlaybackStore } from './playbackStore';
@@ -64,6 +65,7 @@ export function StudioRail() {
         aria-label="Studio tools"
         className={`pointer-events-auto flex flex-col items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
       >
+        <WidgetMenu />
         <ToolbarButton
           label="Templates"
           shortcut="T"

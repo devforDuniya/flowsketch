@@ -8,6 +8,7 @@ import { documentStore, useDocumentStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
 import { deleteSelection } from '../commands';
 import { existingEdgeIds, existingNodeIds, summarizeNodes, type Shared } from '../selectionSummary';
+import { WidgetProperties } from '../../widgets/WidgetProperties';
 import { GLASS_SURFACE } from './glass';
 
 const SHAPE_NAMES: Record<Shape, string> = {
@@ -179,6 +180,13 @@ export function PropertiesPanel() {
   const nodeIds = useDocumentStore(useShallow((s) => existingNodeIds(s.doc, selectedNodeIds)));
   const edgeIds = useDocumentStore(useShallow((s) => existingEdgeIds(s.doc, selectedEdgeIds)));
   const summary = useDocumentStore(useShallow((s) => summarizeNodes(s.doc, nodeIds)));
+  // Widgets have no shape or fill; a single selected widget shows its own settings.
+  const allWidgets = useDocumentStore(
+    (s) => nodeIds.length > 0 && nodeIds.every((id) => s.doc.nodes[id]?.widget),
+  );
+  const widget = useDocumentStore((s) =>
+    nodeIds.length === 1 && nodeIds[0] ? s.doc.nodes[nodeIds[0]]?.widget : undefined,
+  );
   const groupName = useId();
   if (nodeIds.length === 0 && edgeIds.length === 0) return null;
 
@@ -193,7 +201,7 @@ export function PropertiesPanel() {
   return (
     <aside
       aria-label="Properties"
-      className={`pointer-events-auto absolute inset-x-4 bottom-4 max-h-[45vh] overflow-y-auto rounded-2xl p-4 text-slate-900 sm:inset-x-auto sm:top-20 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-15rem)] sm:w-64 dark:text-slate-100 ${GLASS_SURFACE}`}
+      className={`pointer-events-auto absolute inset-x-4 bottom-4 max-h-[45vh] overflow-y-auto rounded-2xl p-4 text-slate-900 sm:inset-x-auto sm:top-20 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-15rem)] ${widget ? 'sm:w-80' : 'sm:w-64'} dark:text-slate-100 ${GLASS_SURFACE}`}
     >
       <h2 className="mb-4 text-sm font-semibold">{heading}</h2>
       <div className="flex flex-col gap-5">
@@ -202,50 +210,56 @@ export function PropertiesPanel() {
           <LabelField key={nodeIds[0]} nodeId={nodeIds[0]} label={summary.label} />
         )}
 
+        {widget && nodeIds[0] && <WidgetProperties nodeId={nodeIds[0]} spec={widget} />}
+
         {nodeIds.length > 0 && (
           <>
-            <Section title={summary.shape === 'mixed' ? 'Shape (mixed)' : 'Shape'}>
-              <div className="grid grid-cols-4 gap-1.5">
-                {SHAPES.map((shape) => (
-                  <RadioTile
-                    key={shape}
-                    name={`${groupName}-shape`}
-                    label={SHAPE_NAMES[shape]}
-                    checked={summary.shape === shape}
-                    onSelect={() => {
-                      update(nodeIds, { shape });
-                    }}
-                  >
-                    <ShapePreview shape={shape} />
-                  </RadioTile>
-                ))}
-              </div>
-            </Section>
+            {!allWidgets && (
+              <>
+                <Section title={summary.shape === 'mixed' ? 'Shape (mixed)' : 'Shape'}>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {SHAPES.map((shape) => (
+                      <RadioTile
+                        key={shape}
+                        name={`${groupName}-shape`}
+                        label={SHAPE_NAMES[shape]}
+                        checked={summary.shape === shape}
+                        onSelect={() => {
+                          update(nodeIds, { shape });
+                        }}
+                      >
+                        <ShapePreview shape={shape} />
+                      </RadioTile>
+                    ))}
+                  </div>
+                </Section>
 
-            <Section title={summary.fill === 'mixed' ? 'Fill (mixed)' : 'Fill'}>
-              <div className="grid grid-cols-8 gap-1.5">
-                {PALETTE_COLORS.map((color) => (
-                  <RadioTile
-                    key={color}
-                    name={`${groupName}-fill`}
-                    label={PALETTE[color].name}
-                    checked={summary.fill === color}
-                    onSelect={() => {
-                      update(nodeIds, { fill: color });
-                    }}
-                    className="[&>span:last-child]:h-6"
-                  >
-                    <span
-                      className="block size-4 rounded-full border"
-                      style={{
-                        background: PALETTE[color].fill,
-                        borderColor: PALETTE[color].stroke,
-                      }}
-                    />
-                  </RadioTile>
-                ))}
-              </div>
-            </Section>
+                <Section title={summary.fill === 'mixed' ? 'Fill (mixed)' : 'Fill'}>
+                  <div className="grid grid-cols-8 gap-1.5">
+                    {PALETTE_COLORS.map((color) => (
+                      <RadioTile
+                        key={color}
+                        name={`${groupName}-fill`}
+                        label={PALETTE[color].name}
+                        checked={summary.fill === color}
+                        onSelect={() => {
+                          update(nodeIds, { fill: color });
+                        }}
+                        className="[&>span:last-child]:h-6"
+                      >
+                        <span
+                          className="block size-4 rounded-full border"
+                          style={{
+                            background: PALETTE[color].fill,
+                            borderColor: PALETTE[color].stroke,
+                          }}
+                        />
+                      </RadioTile>
+                    ))}
+                  </div>
+                </Section>
+              </>
+            )}
 
             <Section title="Size">
               <div className="grid grid-cols-2 gap-2">

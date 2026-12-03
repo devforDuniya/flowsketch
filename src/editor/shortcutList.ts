@@ -34,6 +34,7 @@ export function shortcutGroups(mod = modKeyLabel()): ShortcutGroup[] {
       entries: [
         { action: 'Add node', keys: [['Double-click canvas']] },
         { action: 'Insert a template', keys: [['T']] },
+        { action: 'Add a live widget', keys: [['W']] },
         { action: 'Edit label', keys: [['Double-click node']] },
         { action: 'Connect', keys: [['Drag from port to port']] },
         { action: 'Move selection', keys: [['Arrow keys']] },

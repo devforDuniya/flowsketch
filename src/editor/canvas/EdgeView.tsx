@@ -80,7 +80,7 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
           pointerEvents="none"
         />
       )}
-      {middle && <ValueBadge x={middle.x} y={middle.y} value={value} />}
+      {middle && <ValueBadge x={middle.x} y={middle.y} value={value} maxLength={10} />}
       {/* Wide transparent twin of the path: makes a thin curve easy to click. */}
       <path
         d={d}

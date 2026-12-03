@@ -59,7 +59,7 @@ export const WIDGET_META: Record<WidgetType, WidgetMeta> = {
   calculator: {
     name: 'Calculator',
     description: 'A calculator app in a sandboxed iframe. Emits the result when you press =.',
-    size: { width: 256, height: 336 },
+    size: { width: 256, height: 380 },
     emits: true,
     accepts: true,
     defaults: {},
@@ -67,7 +67,7 @@ export const WIDGET_META: Record<WidgetType, WidgetMeta> = {
   number: {
     name: 'Number',
     description: 'A slider and number field. Emits the value as you change it.',
-    size: { width: 288, height: 176 },
+    size: { width: 288, height: 200 },
     emits: true,
     accepts: false,
     defaults: { min: 0, max: 100, step: 1, value: 42 },

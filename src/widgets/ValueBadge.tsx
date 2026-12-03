@@ -6,13 +6,16 @@ export function ValueBadge({
   y,
   value,
   emphasis = false,
+  maxLength = 18,
 }: {
   x: number;
   y: number;
   value: WidgetValue;
   emphasis?: boolean;
+  /** Resting badges sit mid-wire and stay short; travelling ones can say more. */
+  maxLength?: number;
 }) {
-  const text = previewValue(value, 18);
+  const text = previewValue(value, maxLength);
   const width = Math.max(24, text.length * 6.6 + 14);
   return (
     <g transform={`translate(${x - width / 2} ${y - 11})`} pointerEvents="none">
