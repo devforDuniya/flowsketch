@@ -1,5 +1,6 @@
 import { evaluateArithmetic, highlightJson } from './appLogic';
 import { markdownToHtml } from './markdown';
+import { normalizeNumberConfig } from './numberConfig';
 import { PROTOCOL, PROTOCOL_VERSION } from './protocol';
 import { WIDGET_META, type WidgetSpec } from './types';
 
@@ -195,12 +196,7 @@ flowsketch.onInput((value) => {
 }
 
 function numberInput(spec: WidgetSpec): string {
-  const config = {
-    min: spec.min ?? 0,
-    max: spec.max ?? 100,
-    step: spec.step ?? 1,
-    value: spec.value ?? 0,
-  };
+  const config = normalizeNumberConfig(spec);
   return documentFor({
     title: 'Number',
     csp: STRICT_CSP,

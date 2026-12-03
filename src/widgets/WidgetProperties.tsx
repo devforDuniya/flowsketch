@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { Id } from '../model/types';
 import { documentStore } from '../store/documentStore';
 import { DISPLAY_MODES, type DisplayMode, type WidgetSpec } from './types';
+import { normalizeNumberConfig, numberConfigProblem, type NumberConfig } from './numberConfig';
 import { checkEmbedUrl } from './urlPolicy';
 
 const label =
@@ -147,6 +148,60 @@ function NumberField({
   );
 }
 
+/**
+ * Range settings for a Number widget. A change that would make the range
+ * unusable (min ≥ max, step ≤ 0, start outside the range) is refused with
+ * an explanation instead of being saved.
+ */
+function NumberSettings({ nodeId, spec }: { nodeId: Id; spec: WidgetSpec }) {
+  const current = normalizeNumberConfig(spec);
+  const [problem, setProblem] = useState<string | null>(null);
+  const commit = (change: Partial<NumberConfig>) => {
+    const error = numberConfigProblem({ ...current, ...change });
+    setProblem(error);
+    if (!error) update(nodeId, change);
+  };
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        <NumberField
+          title="Min"
+          value={current.min}
+          onCommit={(min) => {
+            commit({ min });
+          }}
+        />
+        <NumberField
+          title="Max"
+          value={current.max}
+          onCommit={(max) => {
+            commit({ max });
+          }}
+        />
+        <NumberField
+          title="Step"
+          value={current.step}
+          onCommit={(step) => {
+            commit({ step });
+          }}
+        />
+        <NumberField
+          title="Start"
+          value={current.value}
+          onCommit={(value) => {
+            commit({ value });
+          }}
+        />
+      </div>
+      {problem && (
+        <p role="alert" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Settings for the selected widget; each change is one undo step and reloads the widget's app. */
 export function WidgetProperties({ nodeId, spec }: { nodeId: Id; spec: WidgetSpec }) {
   const displayId = useId();
@@ -178,38 +233,7 @@ export function WidgetProperties({ nodeId, spec }: { nodeId: Id; spec: WidgetSpe
     case 'url':
       return <UrlField key={nodeId} nodeId={nodeId} url={spec.url ?? ''} />;
     case 'number':
-      return (
-        <div key={nodeId} className="grid grid-cols-2 gap-2">
-          <NumberField
-            title="Min"
-            value={spec.min ?? 0}
-            onCommit={(min) => {
-              update(nodeId, { min });
-            }}
-          />
-          <NumberField
-            title="Max"
-            value={spec.max ?? 100}
-            onCommit={(max) => {
-              update(nodeId, { max });
-            }}
-          />
-          <NumberField
-            title="Step"
-            value={spec.step ?? 1}
-            onCommit={(step) => {
-              update(nodeId, { step });
-            }}
-          />
-          <NumberField
-            title="Start"
-            value={spec.value ?? 0}
-            onCommit={(value) => {
-              update(nodeId, { value });
-            }}
-          />
-        </div>
-      );
+      return <NumberSettings key={nodeId} nodeId={nodeId} spec={spec} />;
     case 'text':
       return (
         <CodeField
