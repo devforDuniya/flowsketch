@@ -48,6 +48,9 @@ export function handleShortcut(event: KeyboardEvent): boolean {
     case 't':
       uiStore.getState().setTemplatesOpen(true);
       return true;
+    case 'w':
+      uiStore.getState().setWidgetMenuOpen(!uiStore.getState().widgetMenuOpen);
+      return true;
     case 'Enter':
     case 'F2':
       return renameSelectedNode();

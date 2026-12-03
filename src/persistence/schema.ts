@@ -2,6 +2,14 @@ import { z } from 'zod';
 import { PORT_SIDES } from '../geometry/bezier';
 import { PALETTE_COLORS } from '../model/palette';
 import { DOC_VERSION, SHAPES, type DiagramDoc } from '../model/types';
+import {
+  DISPLAY_MODES,
+  MAX_CODE_LENGTH,
+  MAX_HTML_LENGTH,
+  MAX_TEXT_LENGTH,
+  MAX_URL_LENGTH,
+  WIDGET_TYPES,
+} from '../widgets/types';
 
 const MAX_COORD = 1_000_000;
 export const MIN_NODE_SIZE = 16;
@@ -12,6 +20,21 @@ const id = z.string().min(1).max(100);
 const coord = z.number().min(-MAX_COORD).max(MAX_COORD);
 const dimension = z.number().min(MIN_NODE_SIZE).max(MAX_NODE_SIZE);
 
+const finite = z.number().min(-1e12).max(1e12);
+
+const widgetSchema = z.object({
+  type: z.enum(WIDGET_TYPES),
+  url: z.string().max(MAX_URL_LENGTH).optional(),
+  html: z.string().max(MAX_HTML_LENGTH).optional(),
+  code: z.string().max(MAX_CODE_LENGTH).optional(),
+  display: z.enum(DISPLAY_MODES).optional(),
+  min: finite.optional(),
+  max: finite.optional(),
+  step: finite.optional(),
+  value: finite.optional(),
+  text: z.string().max(MAX_TEXT_LENGTH).optional(),
+});
+
 const nodeSchema = z.object({
   id,
   x: coord,
@@ -21,6 +44,7 @@ const nodeSchema = z.object({
   label: z.string().max(MAX_LABEL_LENGTH),
   shape: z.enum(SHAPES),
   fill: z.enum(PALETTE_COLORS),
+  widget: widgetSchema.optional(),
 });
 
 const edgeSchema = z.object({
@@ -144,6 +168,29 @@ function formatIssues(issues: readonly z.core.$ZodIssue[]): string {
   return lines.join('\n');
 }
 
+/**
+ * Upgrades from each older format version to the next, applied in order
+ * before validation, so a file saved by any earlier FlowSketch still opens.
+ * Each step only has to handle the version directly before it.
+ */
+const MIGRATIONS: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = {
+  // v1 → v2: v2 added optional `widget` on nodes. Nothing in v1 needs to change.
+  1: (doc) => ({ ...doc, version: 2 }),
+};
+
+export function migrate(
+  doc: Record<string, unknown>,
+  fromVersion: number,
+): Record<string, unknown> {
+  let current = doc;
+  for (let version = fromVersion; version < DOC_VERSION; version++) {
+    const step = MIGRATIONS[version];
+    if (!step) throw new Error(`No migration from format version ${version}`);
+    current = step(current);
+  }
+  return current;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -169,7 +216,10 @@ export function parseDiagram(input: unknown): ParseResult {
       error: `This diagram uses format version ${version}, but this app only supports version ${DOC_VERSION}. It was probably saved by a newer FlowSketch.`,
     };
   }
-  const result = diagramDocSchema.safeParse(input);
+  if (!Number.isInteger(version) || version < 1) {
+    return { ok: false, error: `Unknown diagram format version ${version}.` };
+  }
+  const result = diagramDocSchema.safeParse(migrate(input, version));
   if (!result.success) {
     return { ok: false, error: `The diagram is invalid:\n${formatIssues(result.error.issues)}` };
   }

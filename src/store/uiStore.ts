@@ -36,6 +36,7 @@ export interface UiStore {
   /** Message shown in the notice area (import results, export failures). */
   notice: Notice | null;
   templatesOpen: boolean;
+  widgetMenuOpen: boolean;
   /**
    * Nodes and edges playing their entrance animation, with a start delay in
    * ms (staggered so a template "builds itself"). Cleared after it finishes.
@@ -60,6 +61,7 @@ export interface UiStore {
   setShortcutsOpen: (open: boolean) => void;
   setNotice: (notice: Notice | null) => void;
   setTemplatesOpen: (open: boolean) => void;
+  setWidgetMenuOpen: (open: boolean) => void;
   setEntering: (entering: ReadonlyMap<Id, number>) => void;
 }
 
@@ -84,6 +86,7 @@ export function createUiStore() {
     shortcutsOpen: false,
     notice: null,
     templatesOpen: false,
+    widgetMenuOpen: false,
     entering: new Map(),
 
     setSelection(nodeIds, edgeIds = []) {
@@ -152,6 +155,10 @@ export function createUiStore() {
 
     setTemplatesOpen(open) {
       set({ templatesOpen: open });
+    },
+
+    setWidgetMenuOpen(open) {
+      set({ widgetMenuOpen: open });
     },
 
     setEntering(entering) {

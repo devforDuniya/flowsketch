@@ -20,6 +20,7 @@ import {
 } from '../model/doc';
 import type { PaletteColor } from '../model/palette';
 import type { DiagramDoc, DiagramNode, Id, Shape } from '../model/types';
+import type { WidgetSpec } from '../widgets/types';
 import { diffDocuments, pushEntry, type HistoryEntry } from './history';
 
 enablePatches();
@@ -31,6 +32,8 @@ export interface NewNodeInput {
   shape?: Shape;
   fill?: PaletteColor;
   size?: Size;
+  /** Makes the node a live widget. */
+  widget?: WidgetSpec;
 }
 
 export type NodeChanges = Partial<
@@ -63,6 +66,8 @@ export interface DocumentActions {
   addNode: (input: NewNodeInput) => Id;
   /** Applies the same property changes to every listed node, as one undo step. */
   updateNodes: (ids: readonly Id[], changes: NodeChanges) => void;
+  /** Changes a widget's configuration (code, URL, HTML…) as one undo step. Type can't change. */
+  updateWidget: (id: Id, changes: Partial<Omit<WidgetSpec, 'type'>>) => void;
   /** Moves nodes by a world-space delta (keyboard nudge). */
   moveNodes: (ids: readonly Id[], delta: Point) => void;
   /** Sets absolute top-left positions (dragging, where the caller computes snapped positions). */
@@ -141,7 +146,14 @@ export function createDocumentStore({
       future: [],
       transactionBase: null,
 
-      addNode({ center, label = DEFAULT_NODE_LABEL, shape = 'rounded', fill = 'white', size }) {
+      addNode({
+        center,
+        label = DEFAULT_NODE_LABEL,
+        shape = 'rounded',
+        fill = 'white',
+        size,
+        widget,
+      }) {
         const id = createId();
         const { width, height } = size ?? DEFAULT_NODE_SIZE;
         change((d) => {
@@ -154,6 +166,7 @@ export function createDocumentStore({
             label,
             shape,
             fill,
+            ...(widget ? { widget } : {}),
           };
           d.nodeOrder.push(id);
         });
@@ -170,6 +183,21 @@ export function createDocumentStore({
             if (changes.fill !== undefined) node.fill = changes.fill;
             if (changes.width !== undefined) node.width = changes.width;
             if (changes.height !== undefined) node.height = changes.height;
+          }
+        });
+      },
+
+      updateWidget(id, changes) {
+        change((d) => {
+          const widget = d.nodes[id]?.widget;
+          if (!widget) return;
+          // `changes` can't contain `type` (its type omits it), so a widget never changes kind.
+          // An explicit `undefined` (e.g. { url: undefined }) clears that field.
+          const fields = widget as Record<string, unknown>;
+          for (const key of Object.keys(changes) as (keyof typeof changes)[]) {
+            const value = changes[key];
+            if (value === undefined) delete fields[key];
+            else fields[key] = value;
           }
         });
       },

@@ -24,7 +24,7 @@ const ROWS = 15;
 
 /** 300 nodes in a grid, each connected to its right-hand neighbour (285 edges). */
 function bigDiagram(): DiagramDoc {
-  const doc: DiagramDoc = { version: 1, nodes: {}, nodeOrder: [], edges: {} };
+  const doc: DiagramDoc = { version: 2, nodes: {}, nodeOrder: [], edges: {} };
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLUMNS; col++) {
       const id = `n${row}-${col}`;

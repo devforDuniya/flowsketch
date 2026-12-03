@@ -22,7 +22,7 @@ function node(id: string, x: number, y: number, overrides: Partial<DiagramNode> 
 
 function sampleDoc(): DiagramDoc {
   return {
-    version: 1,
+    version: 2,
     nodes: {
       a: node('a', 100, 100, { label: 'Start', shape: 'rounded', fill: 'blue' }),
       b: node('b', 400, 100, { label: 'A < B & "C"', shape: 'diamond' }),
@@ -115,7 +115,7 @@ describe('exportSvg', () => {
 
   it('widens the frame to include edges that bulge past the nodes', () => {
     const doc: DiagramDoc = {
-      version: 1,
+      version: 2,
       nodes: { a: node('a', 0, 100), b: node('b', 400, 100) },
       nodeOrder: ['a', 'b'],
       edges: { e: { id: 'e', source: 'a', sourcePort: 'top', target: 'b', targetPort: 'top' } },
@@ -142,7 +142,7 @@ describe('exportJson', () => {
   it('produces versioned JSON that import accepts unchanged', () => {
     const doc = sampleDoc();
     const json = exportJson(doc);
-    expect(json).toContain('"version": 1');
+    expect(json).toContain('"version": 2');
     expect(parseDiagramJson(json)).toEqual({ ok: true, doc });
   });
 });

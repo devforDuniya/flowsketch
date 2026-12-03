@@ -9,7 +9,7 @@ function node(id: string, x: number, y = 0): DiagramNode {
 
 function doc(nodes: DiagramNode[], pairs: [string, string][]): DiagramDoc {
   return {
-    version: 1,
+    version: 2,
     nodes: Object.fromEntries(nodes.map((n) => [n.id, n])),
     nodeOrder: nodes.map((n) => n.id),
     edges: Object.fromEntries(

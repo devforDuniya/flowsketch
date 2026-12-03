@@ -4,6 +4,7 @@ import { docContentBounds, edgeGeometry } from '../model/doc';
 import { NODE_TEXT_COLOR, PALETTE } from '../model/palette';
 import { shapeGeometry, type ShapeGeometry } from '../model/shapeGeometry';
 import type { DiagramDoc, DiagramNode } from '../model/types';
+import { WIDGET_META } from '../widgets/types';
 
 export const EXPORT_PADDING = 32;
 const EDGE_COLOR = '#64748b';
@@ -41,7 +42,23 @@ function shapeMarkup(geometry: ShapeGeometry, paint: string): string {
   }
 }
 
+/** Widgets export as a titled card: the live app can't be part of a standalone file, but its place in the flow is. */
+function widgetMarkup(node: DiagramNode, typeName: string): string {
+  const w = node.width;
+  const h = node.height;
+  return (
+    `<g transform="translate(${round(node.x)} ${round(node.y)})">` +
+    `<rect width="${w}" height="${h}" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>` +
+    `<path d="M 0 14 a 14 14 0 0 1 14 -14 H ${w - 14} a 14 14 0 0 1 14 14 V 36 H 0 Z" fill="#eef2ff"/>` +
+    `<text x="14" y="18" dominant-baseline="central" font-size="13" font-weight="600" fill="${NODE_TEXT_COLOR}">${escapeXml(node.label)}</text>` +
+    `<text x="${w - 14}" y="18" text-anchor="end" dominant-baseline="central" font-size="10" fill="#6366f1">${escapeXml(typeName.toUpperCase())}</text>` +
+    `<text x="${w / 2}" y="${(h + 36) / 2}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#64748b">${escapeXml(`${typeName} widget`)}</text>` +
+    `</g>`
+  );
+}
+
 function nodeMarkup(node: DiagramNode): string {
+  if (node.widget) return widgetMarkup(node, WIDGET_META[node.widget.type].name);
   const swatch = PALETTE[node.fill];
   const paint = `fill="${swatch.fill}" stroke="${swatch.stroke}" stroke-width="1.5"`;
   return (

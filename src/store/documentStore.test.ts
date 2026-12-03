@@ -332,3 +332,34 @@ describe('loadDocument', () => {
     expect(store.getState().future).toHaveLength(0);
   });
 });
+
+describe('widgets in the document', () => {
+  it('adds a widget node and edits its configuration as one undo step each', () => {
+    const store = createTestStore();
+    const id = store.getState().addNode({
+      center: { x: 0, y: 0 },
+      label: 'Tax',
+      widget: { type: 'script', code: 'return input;' },
+    });
+    expect(getNode(store, id).widget).toEqual({ type: 'script', code: 'return input;' });
+
+    const before = store.getState().past.length;
+    store.getState().updateWidget(id, { code: 'return input * 1.18;' });
+    expect(getNode(store, id).widget?.code).toBe('return input * 1.18;');
+    expect(store.getState().past).toHaveLength(before + 1);
+    store.getState().undo();
+    expect(getNode(store, id).widget?.code).toBe('return input;');
+  });
+
+  it('updates only widget nodes, leaving plain nodes alone', () => {
+    const store = createTestStore();
+    const plain = store.getState().addNode({ center: { x: 0, y: 0 } });
+    const widget = store
+      .getState()
+      .addNode({ center: { x: 0, y: 0 }, widget: { type: 'display' } });
+    store.getState().updateWidget(widget, { display: 'json' });
+    store.getState().updateWidget(plain, { display: 'json' });
+    expect(getNode(store, widget).widget).toEqual({ type: 'display', display: 'json' });
+    expect(getNode(store, plain).widget).toBeUndefined();
+  });
+});

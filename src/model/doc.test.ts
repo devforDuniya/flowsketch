@@ -23,7 +23,7 @@ function docWith(nodes: DiagramNode[], edges: DiagramDoc['edges'] = {}): Diagram
 
 describe('document helpers', () => {
   it('creates an empty, versioned document', () => {
-    expect(createEmptyDoc()).toEqual({ version: 1, nodes: {}, nodeOrder: [], edges: {} });
+    expect(createEmptyDoc()).toEqual({ version: 2, nodes: {}, nodeOrder: [], edges: {} });
   });
 
   it('treats same-direction edges between the same nodes as duplicates, but not reversed ones', () => {

@@ -17,7 +17,7 @@ function node(id: string, overrides: Partial<DiagramNode> = {}): DiagramNode {
 }
 
 const doc: DiagramDoc = {
-  version: 1,
+  version: 2,
   nodes: {
     a: node('a', { shape: 'ellipse', fill: 'blue' }),
     b: node('b', { shape: 'ellipse', fill: 'red', width: 192 }),

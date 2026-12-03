@@ -11,6 +11,7 @@ import { useWheelPanZoom } from '../interactions/useWheelPanZoom';
 import { ArrowMarkers } from './ArrowMarkers';
 import { ConnectionPreview } from './ConnectionPreview';
 import { clientToCanvas } from './canvasPoint';
+import { DataPulses } from '../../widgets/DataPulses';
 import { FlowOverlay } from '../studio/FlowOverlay';
 import { finishTidyUp } from '../studio/tidyUp';
 import { DotGrid } from './DotGrid';
@@ -81,6 +82,8 @@ export function Canvas() {
         <EdgeLayer />
         <FlowOverlay />
         <NodeLayer />
+        {/* Above nodes: values riding the wires stay readable as they arrive. */}
+        <DataPulses />
         <ConnectionPreview />
         <Marquee />
       </g>
