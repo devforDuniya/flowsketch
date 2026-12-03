@@ -7,6 +7,7 @@ import { EmptyHint } from './canvas/EmptyHint';
 import { LabelEditor } from './canvas/LabelEditor';
 import { useEditorShortcuts } from './interactions/useEditorShortcuts';
 import { useSpaceToPan } from './interactions/useSpaceToPan';
+import { ClearCanvasDialog } from './ui/ClearCanvasDialog';
 import { Minimap } from './ui/Minimap';
 import { NoticeArea } from './ui/NoticeArea';
 import { PropertiesPanel } from './ui/PropertiesPanel';
@@ -30,12 +31,17 @@ export default function EditorPage() {
       <Canvas />
       <EmptyHint />
       <LabelEditor />
-      <Toolbar />
-      <StudioRail />
+      {/* Phones: toolbar and studio tools stack at the top, clear of the
+          properties sheet at the bottom. From sm up each docks on its own. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 px-4 pt-3 sm:contents">
+        <Toolbar />
+        <StudioRail />
+      </div>
       <Minimap />
       <PropertiesPanel />
       <ShortcutsDialog />
       <TemplatesDialog />
+      <ClearCanvasDialog />
       <NoticeArea />
     </main>
   );

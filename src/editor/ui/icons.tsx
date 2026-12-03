@@ -93,3 +93,31 @@ export const GuideIcon = () => (
     <path d="M9 8h6M9 12h4" />
   </Icon>
 );
+
+export const UndoIcon = () => (
+  <Icon>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+);
+
+export const RedoIcon = () => (
+  <Icon>
+    <path d="m15 14 5-5-5-5" />
+    <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+  </Icon>
+);
+
+export const ClearIcon = () => (
+  <Icon>
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+    <path d="M10 11v5M14 11v5" />
+  </Icon>
+);
+
+export const AddNodeIcon = () => (
+  <Icon>
+    <rect x="3" y="7" width="13" height="10" rx="2.5" />
+    <path d="M20 4v6M17 7h6" />
+  </Icon>
+);

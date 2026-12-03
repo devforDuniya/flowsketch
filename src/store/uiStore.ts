@@ -33,6 +33,8 @@ export interface UiStore {
   /** Marquee rectangle in world coordinates while dragging one. */
   marquee: Rect | null;
   shortcutsOpen: boolean;
+  /** The "Clear canvas?" confirmation is showing. */
+  clearConfirmOpen: boolean;
   /** Message shown in the notice area (import results, export failures). */
   notice: Notice | null;
   templatesOpen: boolean;
@@ -59,6 +61,7 @@ export interface UiStore {
   setConnection: (connection: ConnectionDraft | null) => void;
   setMarquee: (marquee: Rect | null) => void;
   setShortcutsOpen: (open: boolean) => void;
+  setClearConfirmOpen: (open: boolean) => void;
   setNotice: (notice: Notice | null) => void;
   setTemplatesOpen: (open: boolean) => void;
   setWidgetMenuOpen: (open: boolean) => void;
@@ -84,6 +87,7 @@ export function createUiStore() {
     connection: null,
     marquee: null,
     shortcutsOpen: false,
+    clearConfirmOpen: false,
     notice: null,
     templatesOpen: false,
     widgetMenuOpen: false,
@@ -147,6 +151,10 @@ export function createUiStore() {
 
     setShortcutsOpen(open) {
       set({ shortcutsOpen: open });
+    },
+
+    setClearConfirmOpen(open) {
+      set({ clearConfirmOpen: open });
     },
 
     setNotice(notice) {

@@ -1,5 +1,7 @@
 import { useDocumentStore } from '../../store/documentStore';
 import { uiStore } from '../../store/uiStore';
+import { addNodeAtCenter } from '../commands';
+import { AddNodeIcon } from '../ui/icons';
 import { WidgetMenu } from '../../widgets/WidgetMenu';
 import { GLASS_SURFACE } from '../ui/glass';
 import { ToolbarButton } from '../ui/ToolbarButton';
@@ -59,12 +61,20 @@ export function StudioRail() {
   const hasNodes = useDocumentStore((s) => s.doc.nodeOrder.length > 0);
   const hasEdges = useDocumentStore((s) => Object.keys(s.doc.edges).length > 0);
   return (
-    <div className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2">
+    <div className="pointer-events-none flex justify-center sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2">
       <div
         role="group"
         aria-label="Studio tools"
-        className={`pointer-events-auto flex flex-col items-center gap-0.5 rounded-2xl p-1.5 ${GLASS_SURFACE}`}
+        className={`pointer-events-auto flex items-center gap-0.5 sm:flex-col rounded-2xl p-1.5 ${GLASS_SURFACE}`}
       >
+        <ToolbarButton
+          label="Add node"
+          onClick={() => {
+            addNodeAtCenter();
+          }}
+        >
+          <AddNodeIcon />
+        </ToolbarButton>
         <WidgetMenu />
         <ToolbarButton
           label="Templates"
