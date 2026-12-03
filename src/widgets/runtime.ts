@@ -163,13 +163,9 @@ export function createWidgetRuntime({ getDoc, now = () => performance.now() }: R
         ...outgoing.map((edge) => ({ key: ++pulseKey, edgeId: edge.id, value, at })),
       ],
     });
-    if (
-      store.getState().errors.has(sourceId) &&
-      !store.getState().errors.get(sourceId)?.startsWith('Paused')
-    ) {
-      // A successful output clears a previous script/value error.
-      setError(sourceId, null);
-    }
+    // A successful output clears any earlier error, including a loop pause
+    // once the widget has calmed down.
+    if (store.getState().errors.has(sourceId)) setError(sourceId, null);
     for (const edge of outgoing) deliver(edge.target);
     return true;
   };

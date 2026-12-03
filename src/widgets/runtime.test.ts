@@ -158,6 +158,18 @@ describe('widget runtime', () => {
     expect(runtime.store.getState().errors.get('a')).toMatch(/Paused/);
   });
 
+  it('clears the pause once the widget calms down and emits normally again', () => {
+    const { runtime, advance } = setup(
+      [widget('a', 'script'), widget('b', 'display')],
+      [['a', 'b']],
+    );
+    for (let i = 0; i <= MAX_EMITS_PER_SECOND; i++) runtime.emit('a', i);
+    expect(runtime.store.getState().errors.get('a')).toMatch(/Paused/);
+    advance(1100);
+    expect(runtime.emit('a', 'calm')).toBe(true);
+    expect(runtime.store.getState().errors.has('a')).toBe(false);
+  });
+
   it('rejects values that cannot travel along a wire', () => {
     const { runtime } = setup([widget('a', 'script'), widget('b', 'display')], [['a', 'b']]);
     expect(runtime.emit('a', Number.NaN)).toBe(false);
