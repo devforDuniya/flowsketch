@@ -5,7 +5,7 @@
 
 FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically, **play the flow**, and run **live widgets**: calculators, scripts, charts, text prompts, displays and any HTML app or web page, each in a sandboxed iframe, passing real values to each other along the edges while you watch them travel. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout, the dataflow runtime and all animation are hand-written and covered by **466 unit tests and 43 end-to-end tests**.
 
-**Live demo:** _coming soon (deploying to Vercel)_
+**Live demo:** [flowsketch-lemon.vercel.app](https://flowsketch-lemon.vercel.app) · [editor](https://flowsketch-lemon.vercel.app/editor) · [how it works](https://flowsketch-lemon.vercel.app/architecture)
 
 ![The FlowSketch editor showing a sign-up funnel template, the properties panel and the minimap](docs/editor.png)
 
@@ -133,7 +133,7 @@ First-time e2e setup: `npx playwright install chromium`.
 
 ## Architecture
 
-> For an illustrated, chapter-by-chapter walkthrough (with animated diagrams of how values travel between widget iframes), open **[/architecture](src/guide/GuidePage.tsx)** in the running app, or click the book icon in the editor toolbar. The summary below is the reference version.
+> For an illustrated, chapter-by-chapter walkthrough (with animated diagrams of how values travel between widget iframes), open **[/architecture](https://flowsketch-lemon.vercel.app/architecture)** (or `/architecture` locally), or click the book icon in the editor toolbar. The summary below is the reference version.
 
 ```mermaid
 flowchart LR
