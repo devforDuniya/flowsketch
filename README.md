@@ -133,6 +133,8 @@ First-time e2e setup: `npx playwright install chromium`.
 
 ## Architecture
 
+> For an illustrated, chapter-by-chapter walkthrough (with animated diagrams of how values travel between widget iframes), open **[/architecture](src/guide/GuidePage.tsx)** in the running app, or click the book icon in the editor toolbar. The summary below is the reference version.
+
 ```mermaid
 flowchart LR
   subgraph Pure["Pure TypeScript (no React)"]
@@ -311,12 +313,14 @@ Run `npm run dev` and open http://localhost:5173.
 16. **Live widgets.** Press **T** and choose _Live data flow_. Click the calculator to select it, then type **6 × 7 =** in it. A glowing **42** travels to "Add 18% tax", then **49.56** travels on to "Total with tax", and each wire keeps a badge of the value. Select the temperature widget and drag its slider: values stream into the chart. Edit the prompt, and the reply re-renders as Markdown a moment later.
 17. **Widget safety.** Press **W** and add a **Script**. Set its code to `while (true) {}` and Apply: after 1.5 s the card says it was stopped, and the editor stays responsive throughout. Add a **Web page** and set its URL to FlowSketch's own address: it's refused.
 18. **Deep link.** Run `npm run build && npm run preview`, open `/editor` and refresh. The editor still loads.
+19. **Navigation and guide.** In the editor, **Home** returns to the landing page and the book icon opens _How FlowSketch works_. In the guide, click a chapter in the side list: it scrolls there and highlights it. Open `/architecture#scripts` directly: it lands on that chapter.
+20. **Visible controls.** Every action has a button: **Add node** in the left rail, **Undo**/**Redo** in the toolbar (greyed out when there's nothing to undo or redo), and **Clear canvas** (trash icon), which asks first, names how many nodes and connections it removes, and can be undone. On a phone the toolbar and studio tools stack at the top so the properties sheet never covers them.
 
 Automated checks:
 
 ```bash
-npm run check        # lint, format, typecheck, 466 unit tests, build
-npm run test:e2e     # 43 Playwright tests, including the 300-node check and real-iframe widget flows
+npm run check        # lint, format, typecheck, 524 unit tests, build
+npm run test:e2e     # 54 Playwright tests, including the 300-node check and real-iframe widget flows
 ```
 
 ## Known limitations
