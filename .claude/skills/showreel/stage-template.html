@@ -1,0 +1,311 @@
+<!doctype html>
+<!--
+  showreel stage template. Copy to showreel-output/work/stage.html, then edit
+  only the CONFIG block: colours, copy, and one entry per footage scene.
+  Every frame is a pure function of t (seconds): render.mjs calls
+  window.init(clips) once, then window.render(t) per frame.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      #glow {
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(40% 35% at 30% 30%, var(--glow-a), transparent 70%),
+          radial-gradient(35% 30% at 75% 70%, var(--glow-b), transparent 70%);
+      }
+      .accent {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .dim {
+        color: var(--muted);
+      }
+      #hook h1 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 380px;
+        text-align: center;
+        font-size: 132px;
+        font-weight: 650;
+        letter-spacing: -0.035em;
+      }
+      #hook h1 span {
+        display: inline-block;
+      }
+      #win {
+        position: absolute;
+        left: 160px;
+        top: 36px;
+        width: 1600px;
+        height: 900px;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+        background: var(--bg);
+      }
+      #win img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1600px;
+        height: 900px;
+        transform-origin: 0 0;
+      }
+      #cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 968px;
+        text-align: center;
+        font-size: 52px;
+        font-weight: 620;
+        letter-spacing: -0.02em;
+      }
+      #outro .wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 300px;
+        text-align: center;
+      }
+      #outro .logo {
+        width: 132px;
+        height: 132px;
+        margin: 0 auto 36px;
+      }
+      #outro .logo > * {
+        width: 100%;
+        height: 100%;
+      }
+      #outro h2 {
+        font-size: 124px;
+        font-weight: 680;
+        letter-spacing: -0.04em;
+      }
+      #outro p {
+        margin-top: 22px;
+        font-size: 46px;
+        color: var(--muted);
+      }
+      #outro .url {
+        display: inline-block;
+        margin-top: 54px;
+        padding: 18px 38px;
+        border-radius: 999px;
+        font-size: 40px;
+        font-weight: 600;
+        color: var(--on-accent);
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="glow"></div>
+    <div id="hook" class="scene">
+      <h1><span id="h1a"></span> <span id="h1b" class="accent"></span></h1>
+    </div>
+    <div id="app" class="scene">
+      <div id="win"><img id="frame" /></div>
+      <div id="cap"></div>
+    </div>
+    <div id="outro" class="scene">
+      <div class="wrap">
+        <div class="logo" id="logo"></div>
+        <h2 id="oTitle"></h2>
+        <p id="oSub"></p>
+        <div id="oUrl" class="url"></div>
+      </div>
+    </div>
+
+    <script>
+      // ───────────────────────── CONFIG ─────────────────────────
+      const CONFIG = {
+        theme: {
+          '--bg': '#141210',
+          '--fg': '#f8f5f0',
+          '--muted': '#a69c8e',
+          '--accent': '#e5521f',
+          '--on-accent': '#fff8f2',
+          '--glow-a': 'rgba(229,82,31,.22)',
+          '--glow-b': 'rgba(27,152,134,.18)',
+          '--gradient': 'linear-gradient(90deg, #f2763f, #ffd277 55%, #7ad6c3)',
+          '--font': "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+        },
+        duration: 20,
+        hook: { end: 3.0, lineA: 'Sketch flows', lineB: 'that move.' },
+        // Footage scenes, back to back. `clip` is the clip folder name (clip-<name>),
+        // `from` a mark in that clip and `offset` seconds before/after it at scene start.
+        // `zoom` moves the camera from {z:1} to {z, x, y} (app CSS px) over [at, until].
+        // A scene with `dip: true` fades through the background on entry.
+        scenes: [
+          {
+            start: 3.0,
+            clip: 'pipeline',
+            from: 'insert',
+            offset: -0.6,
+            caption: 'Pick a template. <span class="dim">Watch it build.</span>',
+            zoom: { at: 3.75, until: 4.9, z: 1.4, x: 610, y: 432 },
+          },
+          {
+            start: 7.0,
+            clip: 'pipeline',
+            from: 'play',
+            offset: -0.3,
+            caption: 'Press play. <span class="dim">Watch it run.</span>',
+            zoom: { at: 0, until: 0, z: 1.4, x: 610, y: 432 },
+          },
+          {
+            start: 11.0,
+            clip: 'widgets',
+            from: 'typing',
+            offset: -1.0,
+            dip: true,
+            caption: 'Wires carry <span class="accent">real values.</span>',
+            zoom: { at: 11.35, until: 12.15, z: 1.62, x: 612, y: 262 },
+          },
+        ],
+        appViewport: { width: 1440, height: 810 },
+        outro: {
+          start: 16.5,
+          title: 'FlowSketch',
+          sub: 'Built from scratch on SVG. No diagram libraries.',
+          url: 'flowsketch-lemon.vercel.app',
+          logo: '' /* inline SVG markup */,
+        },
+      };
+      // ──────────────────────────────────────────────────────────
+
+      for (const [k, v] of Object.entries(CONFIG.theme))
+        document.documentElement.style.setProperty(k, v);
+      const $ = (id) => document.getElementById(id);
+      $('h1a').textContent = CONFIG.hook.lineA;
+      $('h1b').textContent = CONFIG.hook.lineB;
+      $('oTitle').textContent = CONFIG.outro.title;
+      $('oSub').textContent = CONFIG.outro.sub;
+      $('oUrl').textContent = CONFIG.outro.url;
+      $('logo').innerHTML = CONFIG.outro.logo;
+
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const inout = (x) => {
+        x = clamp(x);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const prog = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : clamp((t - a) / (b - a)));
+      const lerp = (a, b, x) => a + (b - a) * x;
+      function rise(el, t, a, b = 1e9, dist = 28) {
+        const i = ease(prog(t, a, a + 0.45)),
+          o = prog(t, b, b + 0.2);
+        el.style.opacity = i * (1 - o);
+        el.style.transform = `translateY(${(1 - i) * dist - o * 10}px)`;
+      }
+
+      let CLIPS = {};
+      window.init = (clips) => {
+        CLIPS = clips || {};
+      };
+
+      function clipFrame(name, label, offset) {
+        const c = CLIPS[name],
+          target = c.marks[label] + offset;
+        let f = c.frames[0];
+        for (const x of c.frames) {
+          if (x.t <= target) f = x;
+          else break;
+        }
+        return `clip-${name}/${f.file}`;
+      }
+      function camera(img, z, cx, cy) {
+        const s = 1600 / CONFIG.appViewport.width;
+        const tx = clamp(800 - cx * s * z, 1600 - 1600 * z, 0),
+          ty = clamp(450 - cy * s * z, 900 - 900 * z, 0);
+        img.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+      }
+
+      window.render = async (t) => {
+        for (const s of document.querySelectorAll('.scene')) s.style.display = 'none';
+        $('glow').style.transform =
+          `translate(${Math.sin(t * 0.35) * 40}px, ${Math.cos(t * 0.28) * 30}px)`;
+        const { hook, scenes, outro } = CONFIG;
+
+        if (t < hook.end) {
+          $('hook').style.display = 'block';
+          $('hook').style.opacity = 1 - prog(t, hook.end - 0.25, hook.end);
+          rise($('h1a'), t, 0.15);
+          rise($('h1b'), t, 0.6);
+          return;
+        }
+
+        if (t < outro.start) {
+          $('app').style.display = 'block';
+          const i = scenes.findLastIndex((s) => t >= s.start);
+          const sc = scenes[i],
+            end = scenes[i + 1]?.start ?? outro.start;
+          const enters = i === 0 || sc.dip,
+            leaves = i === scenes.length - 1 || scenes[i + 1]?.dip;
+          const vis =
+            (enters ? ease(prog(t, sc.start, sc.start + 0.3)) : 1) *
+            (leaves ? 1 - prog(t, end - 0.2, end) : 1);
+          $('win').style.opacity = vis;
+          $('win').style.transform = `scale(${0.96 + 0.04 * vis})`;
+
+          const img = $('frame');
+          const src = clipFrame(sc.clip, sc.from, sc.offset + (t - sc.start));
+          if (img.getAttribute('src') !== src) {
+            img.src = src;
+            await img.decode();
+          }
+          const z = sc.zoom ? inout(prog(t, sc.zoom.at, sc.zoom.until)) : 0;
+          const vw = CONFIG.appViewport;
+          camera(
+            img,
+            lerp(1, sc.zoom?.z ?? 1, z),
+            lerp(vw.width / 2, sc.zoom?.x ?? 0, z),
+            lerp(vw.height / 2, sc.zoom?.y ?? 0, z),
+          );
+
+          const cap = $('cap');
+          cap.innerHTML = sc.caption;
+          rise(cap, t, sc.start + 0.05, end - 0.25, 22);
+          return;
+        }
+
+        $('outro').style.display = 'block';
+        const l = ease(prog(t, outro.start + 0.05, outro.start + 0.6));
+        $('logo').style.opacity = l;
+        $('logo').style.transform = `scale(${0.6 + 0.4 * l}) rotate(${(1 - l) * -12}deg)`;
+        rise($('oTitle'), t, outro.start + 0.25);
+        rise($('oSub'), t, outro.start + 0.5);
+        rise($('oUrl'), t, outro.start + 0.8);
+      };
+    </script>
+  </body>
+</html>
