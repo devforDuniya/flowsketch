@@ -58,13 +58,19 @@ const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
   },
   {
     title: 'Export anywhere',
-    body: 'Standalone SVG, 2× PNG and versioned JSON. Imports are validated, with error messages that say what’s wrong.',
+    body: 'Autosaves as you go. Export standalone SVG, 2× PNG or versioned JSON; imports are validated with clear errors.',
     icon: icon(<path d="M12 3v12M7 10l5 5 5-5M5 21h14" />),
   },
   {
-    title: 'Saves as you go',
-    body: 'Debounced autosave to your browser, flushed before the tab closes. Corrupt data falls back to a clean canvas.',
-    icon: icon(<path d="M5 3h11l3 3v15H5zM8 3v6h8M8 21v-7h8v7" />),
+    title: 'Live widgets & data flow',
+    body: 'Drop in a calculator, script, chart or any app in a sandboxed iframe, wire them together, and watch values travel along the edges.',
+    icon: icon(
+      <>
+        <rect x="3" y="3" width="8" height="8" rx="2" />
+        <rect x="13" y="13" width="8" height="8" rx="2" />
+        <path d="M11 7h3a3 3 0 0 1 3 3v3" />
+      </>,
+    ),
   },
   {
     title: 'Accessible by default',

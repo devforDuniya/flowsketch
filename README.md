@@ -3,13 +3,15 @@
 [![CI](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml/badge.svg)](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically and **play the flow**: particles travel each edge in dependency order. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout and flow animation are all hand-written and covered by **395 unit tests and 35 end-to-end tests**.
+FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically, **play the flow**, and run **live widgets**: calculators, scripts, charts, text prompts, displays and any HTML app or web page, each in a sandboxed iframe, passing real values to each other along the edges while you watch them travel. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout, the dataflow runtime and all animation are hand-written and covered by **466 unit tests and 43 end-to-end tests**.
 
 **Live demo:** _coming soon (deploying to Vercel)_
 
 ![The FlowSketch editor showing a sign-up funnel template, the properties panel and the minimap](docs/editor.png)
 
 ![Inserting the CI/CD template, which builds itself, then playing the flow](docs/demo.gif)
+
+![Live widgets: 6 × 7 typed into a calculator flows as 42 through a tax script to a display, while a slider feeds a chart and a prompt becomes rendered Markdown](docs/live-data-flow.png)
 
 <details>
 <summary>Landing page (dark theme)</summary>
@@ -59,6 +61,13 @@ FlowSketch is a browser-based diagram editor built from scratch on SVG, with a C
 - **Play the flow (P):** glowing particles travel each edge at constant speed (arc-length parameterization). Nodes pulse as the flow reaches them.
 - **Templates (T):** sign-up funnel, CI/CD pipeline and support triage. Inserted templates build themselves onto the canvas.
 
+**Live widgets and data flow (W)**
+
+- Eight widget types: **Calculator**, **Number** (slider), **Text** (prompt), **Script** (your JavaScript), **Display** (numbers, JSON, Markdown, sandboxed HTML: ready for AI output), **Chart**, **Custom app** (paste any HTML/JS) and **Web page** (any https URL).
+- An edge between widgets is a **wire**. When a widget emits a value, it travels the wire as a glowing particle carrying the value, and the next widget reacts. Wires stream while live, keep a badge with their last value, and cards glow when data arrives.
+- Scripts receive `input` (the latest value) and `inputs` (every wire by name), may `await` (e.g. an AI API call), and run in a Web Worker that is stopped after 1.5 s, so an infinite loop can't freeze the page.
+- The **Live data flow** template shows three pipelines: calculator → tax → total, slider → °F → chart, and prompt → reply → rendered Markdown.
+
 **Files and persistence**
 
 - Debounced autosave to localStorage, flushed when the page is hidden. Invalid saved data falls back to an empty canvas with a console warning.
@@ -83,6 +92,7 @@ FlowSketch is a browser-based diagram editor built from scratch on SVG, with a C
 | Tidy up (left → right / top → bottom) | L / Shift + L                         |
 | Play or stop the flow                 | P                                     |
 | Insert a template                     | T                                     |
+| Add a live widget                     | W                                     |
 | Add a node                            | Double-click the canvas               |
 | Rename a node                         | Double-click it · Enter · F2          |
 | Connect                               | Drag from a port to another node      |
@@ -229,6 +239,33 @@ The result is one history entry whose size depends on how many nodes changed, no
 | Flow schedule                | Dijkstra-style arrival times with edge durations proportional to arc length. Cycle-safe, and starts from the roots of the selected subgraph.                                                                                                |
 | PNG export                   | Render the standalone SVG onto an offscreen canvas at 2×, scaling down only when a side would exceed 8192px.                                                                                                                                |
 
+### Live widgets and the dataflow runtime
+
+Widget nodes are ordinary nodes with an optional `widget` spec, rendered as cards inside the SVG through `<foreignObject>`. That means pan, zoom, drag, ports, the marquee and undo all work on them unchanged.
+
+- **Runtime** (`widgets/runtime.ts`, pure and unit-tested): an edge from an emitting widget to an accepting one is a wire. When a widget emits, the value is validated, stored as that widget's output and delivered to each wired widget as `(input, inputs)`, and each delivery records a _pulse_ that the canvas animates. Connecting a wire re-delivers immediately. Identical outputs don't re-propagate, so echo loops settle, and a widget emitting more than 100 values a second is paused with an explanation.
+- **Iframes:** built-in apps are `srcdoc` documents with `sandbox="allow-scripts"` (an opaque origin, with no access to the editor) and a strict Content Security Policy (no network, no eval). The calculator uses a hand-written recursive-descent parser. Custom apps may also use https resources. Web pages keep their own origin, and FlowSketch's own origin is refused, because a same-origin page inside the sandbox could remove the sandbox.
+- **Trust:** a message is accepted only if its `event.source` is that widget's own frame (and, for a web page, its `event.origin` is that page's origin), it validates against the protocol, and its value is plain JSON of at most 256 kB. An e2e test checks that a foreign iframe's well-formed message is ignored.
+- **Scripts:** each run uses a fresh Web Worker with a 1.5 s limit and is cancelled when newer input arrives. The code is the body of an async function of `(input, inputs)`.
+- **Interaction:** an unselected widget has a transparent shield, so clicks select or drag it and the wheel pans. Once it's selected, you use the app. During any drag, pan or connect gesture, iframes stop receiving pointer events.
+- **Schema:** widgets arrived with format **version 2**. Older files run through a migration chain (`v1 → v2`) before validation, so diagrams saved by earlier releases still open.
+
+**Widget protocol.** Any page, including one you host yourself, can join a flow by posting messages to its parent window:
+
+```js
+// From the widget to FlowSketch: send a value along this widget's wires.
+parent.postMessage({ protocol: 'flowsketch-widget', version: 1, type: 'output', value: 42 }, '*');
+parent.postMessage({ protocol: 'flowsketch-widget', version: 1, type: 'ready' }, '*'); // ready for input
+
+// From FlowSketch to the widget:
+// { protocol: 'flowsketch-widget', version: 1, type: 'input', value, inputs }
+// { protocol: 'flowsketch-widget', version: 1, type: 'theme', theme: 'light' | 'dark' }
+```
+
+Built-in and custom apps get this as an SDK: `flowsketch.emit(value)`, `flowsketch.onInput((value, inputs) => …)`, `flowsketch.input` and `flowsketch.inputs`.
+
+**What can't be done, by design:** the browser's same-origin policy doesn't let any page read values out of a third-party site it embeds (for example, someone else's online calculator), and many sites refuse to be framed at all. Such pages can be displayed, but only pages that speak the protocol can send values.
+
 ### Persistence and validation
 
 Autosave, JSON export and JSON import all use the **same versioned `DiagramDoc`**, validated by the same Zod parser. Beyond field types, it checks that ids match their keys, `nodeOrder` lists every node exactly once, and edges join two different existing nodes without duplicates. A type-level assertion fails `tsc` if the schema and the TypeScript type drift apart. Restoring happens once in `main.tsx`, before the first render.
@@ -271,13 +308,15 @@ Run `npm run dev` and open http://localhost:5173.
 13. **Export and import.** Use **Export → SVG** (opens in any browser, tightly framed), **PNG (2×)** and **JSON**. Clear the canvas, then **Import JSON** the exported file to restore it; **Mod+Z** undoes the import. Importing a non-JSON file shows a red notice naming the file and the problem.
 14. **Minimap.** Click or drag on the bottom-right minimap to move the view. It's sharp on retina screens.
 15. **Theme and accessibility.** Toggle the moon/sun icon, then reload: no flash of the wrong theme. **Tab** reaches nodes (dashed focus ring); **Enter** renames; **?** opens the shortcuts dialog. Turn on reduced motion: animations become still.
-16. **Deep link.** Run `npm run build && npm run preview`, open `/editor` and refresh. The editor still loads.
+16. **Live widgets.** Press **T** and choose _Live data flow_. Click the calculator to select it, then type **6 × 7 =** in it. A glowing **42** travels to "Add 18% tax", then **49.56** travels on to "Total with tax", and each wire keeps a badge of the value. Select the temperature widget and drag its slider: values stream into the chart. Edit the prompt, and the reply re-renders as Markdown a moment later.
+17. **Widget safety.** Press **W** and add a **Script**. Set its code to `while (true) {}` and Apply: after 1.5 s the card says it was stopped, and the editor stays responsive throughout. Add a **Web page** and set its URL to FlowSketch's own address: it's refused.
+18. **Deep link.** Run `npm run build && npm run preview`, open `/editor` and refresh. The editor still loads.
 
 Automated checks:
 
 ```bash
-npm run check        # lint, format, typecheck, 395 unit tests, build
-npm run test:e2e     # 35 Playwright tests, including the 300-node performance check
+npm run check        # lint, format, typecheck, 466 unit tests, build
+npm run test:e2e     # 43 Playwright tests, including the 300-node check and real-iframe widget flows
 ```
 
 ## Known limitations
@@ -291,6 +330,9 @@ npm run test:e2e     # 35 Playwright tests, including the 300-node performance c
 - **No Content Security Policy yet.** The inline no-flash theme script would need a hash kept in sync.
 - **Zod is in the main chunk**, because the saved diagram is validated at startup. It could be split out by deferring validation.
 - **The minimap is hidden below 640px.**
+- **Widgets can't read third-party pages.** Embedded sites send values only if they speak the widget protocol (see above), and sites that forbid framing stay blank.
+- **Widget values aren't saved.** On reload, inputs re-emit their starting values and the pipeline recomputes, but a calculator's last result isn't restored.
+- **Safari and `<foreignObject>`:** widget cards are tested in Chromium. Safari renders them, but has had transform bugs with HTML inside SVG in the past.
 
 ## Author
 
