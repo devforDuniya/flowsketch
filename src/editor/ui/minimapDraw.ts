@@ -47,7 +47,7 @@ export function drawMinimap(canvas: HTMLCanvasElement, context: CanvasRenderingC
   const frame = currentFrame();
 
   context.lineWidth = 1;
-  context.strokeStyle = dark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.55)';
+  context.strokeStyle = dark ? 'rgba(163, 154, 140, 0.5)' : 'rgba(125, 116, 104, 0.55)';
   context.beginPath();
   for (const edge of Object.values(doc.edges)) {
     const source = doc.nodes[edge.source];
@@ -78,7 +78,7 @@ export function drawMinimap(canvas: HTMLCanvasElement, context: CanvasRenderingC
 
   const view = viewportWorldRect(viewport, canvasSize);
   const v = worldToMinimap(view, frame);
-  context.fillStyle = 'rgba(99, 102, 241, 0.12)';
+  context.fillStyle = 'rgba(229, 82, 31, 0.12)';
   context.strokeStyle = SELECTION_COLOR;
   context.lineWidth = 1.5;
   context.fillRect(v.x, v.y, view.width * frame.scale, view.height * frame.scale);

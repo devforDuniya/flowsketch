@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyDoc } from '../model/doc';
+import { PALETTE } from '../model/palette';
 import type { DiagramDoc, DiagramNode } from '../model/types';
 import { parseDiagramJson } from '../persistence/schema';
 import { exportFilename } from './download';
@@ -70,7 +71,7 @@ describe('exportSvg', () => {
     const result = exportSvg(sampleDoc());
     if (!result) throw new Error('expected an export');
     const xml = parse(result.svg);
-    expect(xml.querySelector('rect[rx="12"]')?.getAttribute('fill')).toBe('#bfdbfe');
+    expect(xml.querySelector('rect[rx="12"]')?.getAttribute('fill')).toBe(PALETTE.blue.fill);
     expect(xml.querySelector('polygon')).not.toBeNull();
     expect(xml.querySelector('ellipse')).not.toBeNull();
     expect([...xml.querySelectorAll('text')].map((t) => t.textContent)).toEqual([

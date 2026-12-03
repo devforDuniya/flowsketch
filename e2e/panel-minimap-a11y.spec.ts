@@ -49,11 +49,11 @@ test.describe('properties panel', () => {
     await expect(panel).toBeVisible();
 
     // Click the visible tiles (labels), as a user would.
-    await panel.getByTitle('Green').click();
+    await panel.getByTitle('Moss').click();
     await panel.getByTitle('Diamond').click();
-    await expect(panel.getByRole('radio', { name: 'Green' })).toBeChecked();
+    await expect(panel.getByRole('radio', { name: 'Moss' })).toBeChecked();
     const node = page.locator(NODES).first();
-    await expect(node.locator('polygon')).toHaveAttribute('fill', '#bbf7d0');
+    await expect(node.locator('polygon')).toHaveAttribute('fill', '#dbe8c4');
   });
 });
 

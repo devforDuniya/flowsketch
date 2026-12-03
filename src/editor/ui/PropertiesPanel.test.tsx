@@ -51,16 +51,16 @@ describe('properties panel', () => {
     const { a, b } = setup();
     select([a, b]);
     expect(within(panel()).getByRole('group', { name: 'Fill (mixed)' })).toBeInTheDocument();
-    expect(within(panel()).queryByRole('radio', { name: 'Blue', checked: true })).toBeNull();
+    expect(within(panel()).queryByRole('radio', { name: 'Lagoon', checked: true })).toBeNull();
   });
 
   it('sets the fill colour from the accessible palette', async () => {
     const user = userEvent.setup();
     const { a } = setup();
     select([a]);
-    await user.click(within(panel()).getByRole('radio', { name: 'Green' }));
+    await user.click(within(panel()).getByRole('radio', { name: 'Moss' }));
     expect(node(a)?.fill).toBe('green');
-    expect(within(panel()).getByRole('radio', { name: 'Green' })).toBeChecked();
+    expect(within(panel()).getByRole('radio', { name: 'Moss' })).toBeChecked();
   });
 
   it('arrow keys move through a radio group without nudging the selected nodes', async () => {
