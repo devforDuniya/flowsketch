@@ -48,7 +48,7 @@ export function ModalDialog({
         // A click on the <dialog> element itself (not its content) is the backdrop.
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`m-auto rounded-2xl p-0 text-slate-900 outline-none backdrop:bg-slate-900/30 backdrop:backdrop-blur-sm dark:text-slate-100 ${widthClass} ${GLASS_SURFACE}`}
+      className={`m-auto rounded-2xl p-0 text-ink-900 outline-none backdrop:bg-ink-900/30 backdrop:backdrop-blur-sm dark:text-ink-100 ${widthClass} ${GLASS_SURFACE}`}
     >
       <div className="max-h-[80vh] overflow-y-auto p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -59,7 +59,7 @@ export function ModalDialog({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:text-slate-200 dark:hover:bg-white/10"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink-700 hover:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600 dark:text-ink-200 dark:hover:bg-white/10"
           >
             Close
           </button>

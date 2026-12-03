@@ -84,6 +84,26 @@ const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
   },
 ];
 
+/** Each card takes the next accent from the palette, so the grid reads as a set, not a stamp. */
+const ACCENTS = [
+  {
+    icon: 'bg-ember-500/10 text-ember-600 dark:text-ember-300',
+    card: 'hover:border-ember-300 dark:hover:border-ember-500/50',
+  },
+  {
+    icon: 'bg-lagoon-500/10 text-lagoon-600 dark:text-lagoon-300',
+    card: 'hover:border-lagoon-300 dark:hover:border-lagoon-500/50',
+  },
+  {
+    icon: 'bg-saffron-500/15 text-saffron-700 dark:text-saffron-300',
+    card: 'hover:border-saffron-300 dark:hover:border-saffron-500/50',
+  },
+  {
+    icon: 'bg-plum-500/10 text-plum-600 dark:text-plum-300',
+    card: 'hover:border-plum-300 dark:hover:border-plum-500/50',
+  },
+];
+
 export function FeatureGrid() {
   return (
     <section
@@ -95,7 +115,7 @@ export function FeatureGrid() {
         <h2 id="features-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Built from first principles
         </h2>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-ink-600 dark:text-ink-300">
           Rendering, hit-testing, pan and zoom, edge geometry, layout and animation are all
           hand-written, and covered by hundreds of unit and end-to-end tests.
         </p>
@@ -108,13 +128,15 @@ export function FeatureGrid() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, delay: (i % 4) * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-            className="group rounded-2xl border border-white/60 bg-white/55 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-xl transition-colors hover:border-indigo-300 dark:border-white/10 dark:bg-slate-900/50 dark:hover:border-indigo-500/50 reduced-transparency:bg-white dark:reduced-transparency:bg-slate-900"
+            className={`group rounded-2xl border border-white/60 bg-white/55 p-5 shadow-lg shadow-ink-900/5 backdrop-blur-xl transition-colors dark:border-white/10 dark:bg-ink-900/50 reduced-transparency:bg-white dark:reduced-transparency:bg-ink-900 ${ACCENTS[i % ACCENTS.length]?.card ?? ''}`}
           >
-            <div className="mb-4 grid size-10 place-items-center rounded-xl bg-indigo-500/10 text-indigo-600 transition-transform group-hover:-rotate-6 dark:text-indigo-300">
+            <div
+              className={`mb-4 grid size-10 place-items-center rounded-xl transition-transform group-hover:-rotate-6 ${ACCENTS[i % ACCENTS.length]?.icon ?? ''}`}
+            >
               {feature.icon}
             </div>
             <h3 className="mb-1.5 font-semibold">{feature.title}</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300">{feature.body}</p>
+            <p className="text-sm text-ink-600 dark:text-ink-300">{feature.body}</p>
           </motion.li>
         ))}
       </ul>

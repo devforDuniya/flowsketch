@@ -27,10 +27,10 @@ import { ToolbarButton } from './ToolbarButton';
 
 const EPSILON = 1e-9;
 const linkFocus =
-  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600';
+  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600';
 
 function Divider() {
-  return <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-900/10 dark:bg-white/15" />;
+  return <span aria-hidden="true" className="mx-1 h-5 w-px bg-ink-900/10 dark:bg-white/15" />;
 }
 
 export function Toolbar() {
@@ -53,7 +53,7 @@ export function Toolbar() {
           to="/"
           aria-label="Home"
           title="Back to the FlowSketch home page"
-          className={`flex h-9 items-center gap-1.5 rounded-xl pr-2.5 pl-1.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10 ${linkFocus}`}
+          className={`flex h-9 items-center gap-1.5 rounded-xl pr-2.5 pl-1.5 text-sm font-medium text-ink-700 hover:bg-ink-900/5 dark:text-ink-200 dark:hover:bg-white/10 ${linkFocus}`}
         >
           <LogoMark />
           <HomeIcon />
@@ -63,7 +63,7 @@ export function Toolbar() {
           to="/architecture"
           aria-label="How FlowSketch works"
           title="How FlowSketch works (architecture guide)"
-          className={`grid size-9 place-items-center rounded-xl text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10 ${linkFocus}`}
+          className={`grid size-9 place-items-center rounded-xl text-ink-700 hover:bg-ink-900/5 dark:text-ink-200 dark:hover:bg-white/10 ${linkFocus}`}
         >
           <GuideIcon />
         </Link>
@@ -86,7 +86,7 @@ export function Toolbar() {
         </ToolbarButton>
         <output
           aria-label="Zoom level"
-          className="w-14 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200"
+          className="w-14 text-center text-sm font-medium tabular-nums text-ink-700 dark:text-ink-200"
         >
           {Math.round(zoom * 100)}%
         </output>

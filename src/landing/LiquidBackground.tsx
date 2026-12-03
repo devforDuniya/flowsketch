@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 const BLOBS = [
   {
-    className: 'bg-indigo-500 dark:bg-indigo-600',
+    className: 'bg-ember-400 dark:bg-ember-700',
     size: 'size-[38rem]',
     left: '-8%',
     top: '-12%',
@@ -11,7 +11,7 @@ const BLOBS = [
     depth: 30,
   },
   {
-    className: 'bg-fuchsia-400 dark:bg-fuchsia-700',
+    className: 'bg-saffron-300 dark:bg-saffron-800',
     size: 'size-[30rem]',
     left: '55%',
     top: '-6%',
@@ -19,7 +19,7 @@ const BLOBS = [
     depth: -24,
   },
   {
-    className: 'bg-cyan-300 dark:bg-cyan-600',
+    className: 'bg-lagoon-300 dark:bg-lagoon-700',
     size: 'size-[28rem]',
     left: '30%',
     top: '40%',
@@ -58,7 +58,7 @@ export function LiquidBackground() {
       {BLOBS.map((blob) => (
         <Blob key={blob.left} {...blob} x={smoothX} y={smoothY} still={reduceMotion} />
       ))}
-      <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(100_116_139/0.25)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:24px_24px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(125_116_104/0.25)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:24px_24px]" />
     </div>
   );
 }

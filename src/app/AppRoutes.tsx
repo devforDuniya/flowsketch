@@ -11,7 +11,7 @@ const GuidePage = lazy(() => import('../guide/GuidePage'));
 export function AppRoutes() {
   return (
     <ErrorBoundary>
-      <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading…</div>}>
+      <Suspense fallback={<div className="p-8 text-sm text-ink-500">Loading…</div>}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/editor" element={<EditorPage />} />

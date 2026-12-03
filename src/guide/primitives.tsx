@@ -24,7 +24,7 @@ export function Diagram({
   const still = useReducedMotion() ?? false;
   const ids = { arrow: `${id}-arrow`, glow: `${id}-glow`, still };
   return (
-    <figure className="my-8 overflow-x-auto rounded-3xl border border-slate-900/10 bg-white/70 p-4 shadow-xl shadow-slate-900/5 backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-slate-900/60 reduced-transparency:bg-white dark:reduced-transparency:bg-slate-900">
+    <figure className="my-8 overflow-x-auto rounded-3xl border border-ink-900/10 bg-white/70 p-4 shadow-xl shadow-ink-900/5 backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-ink-900/60 reduced-transparency:bg-white dark:reduced-transparency:bg-ink-900">
       <svg
         viewBox={viewBox}
         role="img"
@@ -42,7 +42,7 @@ export function Diagram({
             markerUnits="userSpaceOnUse"
             orient="auto-start-reverse"
           >
-            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-slate-400 dark:fill-slate-500" />
+            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-ink-400 dark:fill-ink-500" />
           </marker>
           <filter id={ids.glow} x="-100%" y="-100%" width="300%" height="300%">
             <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -55,7 +55,7 @@ export function Diagram({
         <DiagramIds.Provider value={ids}>{children}</DiagramIds.Provider>
       </svg>
       {caption && (
-        <figcaption className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">
+        <figcaption className="mt-3 text-center text-sm text-ink-500 dark:text-ink-400">
           {caption}
         </figcaption>
       )}
@@ -71,7 +71,7 @@ export function Box({
   h,
   title,
   sub,
-  tone = 'slate',
+  tone = 'plain',
   mono = false,
 }: {
   x: number;
@@ -91,7 +91,7 @@ export function Box({
         y={sub ? y + h / 2 - 8 : y + h / 2}
         textAnchor="middle"
         dominantBaseline="central"
-        className={`fill-slate-800 text-[13px] font-semibold dark:fill-slate-100 ${mono ? 'font-mono' : ''}`}
+        className={`fill-ink-800 text-[13px] font-semibold dark:fill-ink-100 ${mono ? 'font-mono' : ''}`}
       >
         {title}
       </text>
@@ -101,7 +101,7 @@ export function Box({
           y={y + h / 2 + 10}
           textAnchor="middle"
           dominantBaseline="central"
-          className="fill-slate-500 text-[11px] dark:fill-slate-400"
+          className="fill-ink-500 text-[11px] dark:fill-ink-400"
         >
           {sub}
         </text>
@@ -140,10 +140,10 @@ export function Arrow({
         strokeWidth={1.75}
         strokeDasharray={dashed ? '5 5' : undefined}
         markerEnd={`url(#${ids.arrow})`}
-        className="stroke-slate-400 dark:stroke-slate-500"
+        className="stroke-ink-400 dark:stroke-ink-500"
       />
       {flow && !ids.still && (
-        <circle r={4.5} className="fill-indigo-500" filter={`url(#${ids.glow})`} opacity={0}>
+        <circle r={4.5} className="fill-lagoon-500" filter={`url(#${ids.glow})`} opacity={0}>
           <animate
             attributeName="opacity"
             values="0;1;1;0"
@@ -168,14 +168,14 @@ export function Arrow({
             width={label.length * 6.8 + 16}
             height={22}
             rx={11}
-            className="fill-white stroke-indigo-300 dark:fill-slate-900 dark:stroke-indigo-500/60"
+            className="fill-white stroke-lagoon-300 dark:fill-ink-900 dark:stroke-lagoon-500/60"
           />
           <text
             x={labelAt.x}
             y={labelAt.y}
             textAnchor="middle"
             dominantBaseline="central"
-            className="fill-indigo-700 font-mono text-[11px] font-semibold dark:fill-indigo-300"
+            className="fill-lagoon-700 font-mono text-[11px] font-semibold dark:fill-lagoon-300"
           >
             {label}
           </text>
@@ -203,7 +203,7 @@ export function Note({
       y={y}
       textAnchor={anchor}
       dominantBaseline="central"
-      className="fill-slate-500 text-[11px] dark:fill-slate-400"
+      className="fill-ink-500 text-[11px] dark:fill-ink-400"
     >
       {children}
     </text>
@@ -213,13 +213,13 @@ export function Note({
 /** A highlighted code snippet with an optional file/context title. */
 export function Code({ children, title }: { children: string; title?: string }) {
   return (
-    <figure className="my-6 overflow-hidden rounded-2xl border border-slate-900/10 bg-slate-950 shadow-lg dark:border-white/10">
+    <figure className="my-6 overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-950 shadow-lg dark:border-white/10">
       {title && (
-        <figcaption className="border-b border-white/10 px-4 py-2 font-mono text-xs text-slate-400">
+        <figcaption className="border-b border-white/10 px-4 py-2 font-mono text-xs text-ink-400">
           {title}
         </figcaption>
       )}
-      <pre className="m-0 overflow-x-auto p-4 text-[13px] leading-relaxed text-slate-200">
+      <pre className="m-0 overflow-x-auto p-4 text-[13px] leading-relaxed text-ink-200">
         <code dangerouslySetInnerHTML={{ __html: highlight(children.trim()) }} />
       </pre>
     </figure>
@@ -229,8 +229,8 @@ export function Code({ children, title }: { children: string; title?: string }) 
 /** A short "key idea" callout. */
 export function KeyIdea({ children }: { children: ReactNode }) {
   return (
-    <aside className="my-6 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-5 py-4 text-[15px] text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-100">
-      <p className="mb-1 text-xs font-semibold tracking-wide text-indigo-600 uppercase dark:text-indigo-300">
+    <aside className="my-6 rounded-2xl border border-ember-200 bg-ember-50/80 px-5 py-4 text-[15px] text-ember-950 dark:border-ember-500/30 dark:bg-ember-500/10 dark:text-ember-100">
+      <p className="mb-1 text-xs font-semibold tracking-wide text-ember-600 uppercase dark:text-ember-300">
         Key idea
       </p>
       {children}

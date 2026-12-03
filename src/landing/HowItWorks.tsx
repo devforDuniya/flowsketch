@@ -10,7 +10,14 @@ import { useRef, useState } from 'react';
 import { arcLengthTable, pointAtFraction } from '../geometry/arcLength';
 import { curveToPath, edgeCurve, portPosition, type CubicBezier } from '../geometry/bezier';
 import type { Rect } from '../geometry/types';
-import { NODE_TEXT_COLOR, PALETTE, SELECTION_COLOR, type PaletteColor } from '../model/palette';
+import {
+  EDGE_COLOR,
+  FLOW_COLOR,
+  FLOW_GLOW,
+  NODE_TEXT_COLOR,
+  PALETTE,
+  type PaletteColor,
+} from '../model/palette';
 
 const STEPS = [
   {
@@ -108,7 +115,7 @@ function ScrubEdge({
     <motion.path
       d={curveToPath(curve)}
       fill="none"
-      stroke="#64748b"
+      stroke={EDGE_COLOR}
       strokeWidth={1.75}
       markerEnd="url(#how-arrow)"
       style={{ pathLength, opacity }}
@@ -163,12 +170,12 @@ function Defs() {
         markerUnits="strokeWidth"
         orient="auto-start-reverse"
       >
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        <path d="M 0 0 L 10 5 L 0 10 z" fill={EDGE_COLOR} />
       </marker>
       <radialGradient id="how-particle">
         <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="55%" stopColor="#c7d2fe" />
-        <stop offset="100%" stopColor={SELECTION_COLOR} />
+        <stop offset="55%" stopColor={FLOW_GLOW} />
+        <stop offset="100%" stopColor={FLOW_COLOR} />
       </radialGradient>
       <filter id="how-glow" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="3" result="blur" />
@@ -195,7 +202,7 @@ function StaticDiagram() {
           key={i}
           d={curveToPath(curve)}
           fill="none"
-          stroke="#64748b"
+          stroke={EDGE_COLOR}
           strokeWidth={1.75}
           markerEnd="url(#how-arrow)"
         />
@@ -237,11 +244,11 @@ function StepList({ active }: { active: number | null }) {
             aria-current={active === i ? 'step' : undefined}
             className={`transition-opacity duration-300 ${current ? 'opacity-100' : 'opacity-40'}`}
           >
-            <p className="mb-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+            <p className="mb-1 text-sm font-semibold text-ember-600 dark:text-ember-400">
               Step {i + 1}
             </p>
             <h3 className="mb-2 text-2xl font-semibold tracking-tight">{step.title}</h3>
-            <p className="max-w-sm text-slate-600 dark:text-slate-300">{step.body}</p>
+            <p className="max-w-sm text-ink-600 dark:text-ink-300">{step.body}</p>
           </li>
         );
       })}
@@ -250,7 +257,7 @@ function StepList({ active }: { active: number | null }) {
 }
 
 const panel =
-  'rounded-3xl border border-white/60 bg-white/60 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/50 reduced-transparency:bg-white dark:reduced-transparency:bg-slate-900';
+  'rounded-3xl border border-white/60 bg-white/60 p-6 shadow-xl shadow-ink-900/5 backdrop-blur-2xl dark:border-white/10 dark:bg-ink-900/50 reduced-transparency:bg-white dark:reduced-transparency:bg-ink-900';
 
 /**
  * Scroll-scrubbed walkthrough: a tall section with a sticky stage whose
@@ -271,7 +278,7 @@ export function HowItWorks() {
       <h2 id="how-it-works-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
         From sketch to a flow you can watch
       </h2>
-      <p className="mt-3 text-slate-600 dark:text-slate-300">Three steps, all on one canvas.</p>
+      <p className="mt-3 text-ink-600 dark:text-ink-300">Three steps, all on one canvas.</p>
     </div>
   );
 

@@ -35,13 +35,13 @@ export function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={[
-        'grid size-9 place-items-center rounded-xl text-slate-700 transition-colors',
-        'hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10',
-        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600',
+        'grid size-9 place-items-center rounded-xl text-ink-700 transition-colors',
+        'hover:bg-ink-900/5 dark:text-ink-200 dark:hover:bg-white/10',
+        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600',
         'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
         // A toggle's "on" state must be obvious at a glance, not just a faint tint.
         pressed
-          ? 'bg-indigo-100 text-indigo-700 inset-ring inset-ring-indigo-300 hover:bg-indigo-100 dark:bg-indigo-500/25 dark:text-indigo-100 dark:inset-ring-indigo-400/40'
+          ? 'bg-ember-100 text-ember-700 inset-ring inset-ring-ember-300 hover:bg-ember-100 dark:bg-ember-500/25 dark:text-ember-100 dark:inset-ring-ember-400/40'
           : '',
       ].join(' ')}
     >

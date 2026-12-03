@@ -130,7 +130,7 @@ export function WidgetMenu() {
             // Off-screen until the layout effect places it (before first paint).
             style={{ top: -9999, left: -9999 }}
           >
-            <p className="px-2 pt-1 pb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            <p className="px-2 pt-1 pb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase dark:text-ink-400">
               Live widgets
             </p>
             {WIDGET_TYPES.map((type) => (
@@ -142,16 +142,16 @@ export function WidgetMenu() {
                   close();
                   addWidget(type);
                 }}
-                className="flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left hover:bg-slate-900/5 focus-visible:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:hover:bg-white/10 dark:focus-visible:bg-white/10"
+                className="flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left hover:bg-ink-900/5 focus-visible:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-ember-600 dark:hover:bg-white/10 dark:focus-visible:bg-white/10"
               >
-                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-ember-500/10 text-ember-600 dark:text-ember-300">
                   <WidgetIcon type={type} />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <span className="block text-sm font-semibold text-ink-800 dark:text-ink-100">
                     {WIDGET_META[type].name}
                   </span>
-                  <span className="block text-xs text-slate-600 dark:text-slate-300">
+                  <span className="block text-xs text-ink-600 dark:text-ink-300">
                     {WIDGET_META[type].description}
                   </span>
                 </span>

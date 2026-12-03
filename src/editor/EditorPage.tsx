@@ -21,7 +21,7 @@ export default function EditorPage() {
   useEditorShortcuts();
 
   return (
-    <main className="relative h-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <main className="relative h-full overflow-hidden bg-ink-50 text-ink-900 dark:bg-ink-950 dark:text-ink-100">
       <h1 className="sr-only">Editor</h1>
       <p id="canvas-help" className="sr-only">
         Double-click to add a node. Tab moves between nodes; arrow keys move the selection, Enter

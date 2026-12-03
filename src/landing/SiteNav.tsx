@@ -4,18 +4,18 @@ import { LogoMark } from '../editor/ui/icons';
 import { ThemeToggle } from '../editor/ui/ThemeToggle';
 
 const navLink =
-  'rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:text-slate-200 dark:hover:bg-white/10';
+  'rounded-lg px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600 dark:text-ink-200 dark:hover:bg-white/10';
 
 export function SiteNav() {
   return (
     <header className="sticky top-0 z-20 px-4 pt-3">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/60 px-3 py-2 shadow-lg shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/60 reduced-transparency:bg-white dark:reduced-transparency:bg-slate-900"
+        className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/60 px-3 py-2 shadow-lg shadow-ink-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-ink-900/60 reduced-transparency:bg-white dark:reduced-transparency:bg-ink-900"
       >
         <Link
           to="/"
-          className="flex items-center gap-2 rounded-lg px-2 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-indigo-600"
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-ember-600"
         >
           <LogoMark />
           FlowSketch
@@ -41,7 +41,7 @@ export function SiteNav() {
           <ThemeToggle />
           <Link
             to="/editor"
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-600/25 transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="rounded-xl bg-ember-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-ember-600/25 transition hover:bg-ember-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-600"
           >
             Open editor
           </Link>

@@ -53,10 +53,10 @@ export const SnapIcon = () => (
 
 export const LogoMark = () => (
   <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <rect width="32" height="32" rx="8" fill="#4f46e5" />
-    <rect x="5" y="6" width="10" height="8" rx="2" fill="#fff" />
-    <rect x="17" y="18" width="10" height="8" rx="2" fill="#fff" />
-    <path d="M15 10c6 0 2 12 2 12" fill="none" stroke="#c7d2fe" strokeWidth="2" />
+    <rect width="32" height="32" rx="8" fill="#e5521f" />
+    <rect x="5" y="6" width="10" height="8" rx="2" fill="#fff8f2" />
+    <rect x="17" y="18" width="10" height="8" rx="2" fill="#fff8f2" />
+    <path d="M15 10c6 0 2 12 2 12" fill="none" stroke="#3b1007" strokeWidth="2" />
   </svg>
 );
 

@@ -6,10 +6,10 @@
  * opaque.
  */
 export const GLASS_SURFACE = [
-  'border border-white/60 bg-white/70 shadow-lg shadow-slate-900/10 backdrop-blur-xl backdrop-saturate-150',
-  'dark:border-white/10 dark:bg-slate-900/70 dark:shadow-black/40',
+  'border border-white/60 bg-white/70 shadow-lg shadow-ink-900/10 backdrop-blur-xl backdrop-saturate-150',
+  'dark:border-white/10 dark:bg-ink-900/70 dark:shadow-black/40',
   'reduced-transparency:bg-white reduced-transparency:backdrop-blur-none',
-  'dark:reduced-transparency:bg-slate-900',
+  'dark:reduced-transparency:bg-ink-900',
 ].join(' ');
 
 /**
@@ -20,8 +20,8 @@ export const GLASS_SURFACE = [
  * only blur its parent, not the canvas behind it.
  */
 export const POPOVER_SURFACE = [
-  'border border-slate-900/10 bg-white/95 shadow-2xl shadow-slate-900/20 backdrop-blur-xl backdrop-saturate-150',
-  'dark:border-white/10 dark:bg-slate-900/95 dark:shadow-black/50',
+  'border border-ink-900/10 bg-white/95 shadow-2xl shadow-ink-900/20 backdrop-blur-xl backdrop-saturate-150',
+  'dark:border-white/10 dark:bg-ink-900/95 dark:shadow-black/50',
   'reduced-transparency:bg-white reduced-transparency:backdrop-blur-none',
-  'dark:reduced-transparency:bg-slate-900',
+  'dark:reduced-transparency:bg-ink-900',
 ].join(' ');

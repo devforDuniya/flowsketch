@@ -45,14 +45,14 @@ export const WidgetCard = memo(function WidgetCard({
         data-busy={busy || undefined}
         data-error={error ? true : undefined}
         className={[
-          'fs-widget relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white/95 shadow-xl shadow-slate-900/10 backdrop-blur',
-          'dark:bg-slate-900/95 dark:shadow-black/40',
+          'fs-widget relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white/95 shadow-xl shadow-ink-900/10 backdrop-blur',
+          'dark:bg-ink-900/95 dark:shadow-black/40',
           error
             ? 'border-red-400 dark:border-red-500/70'
             : selected
-              ? 'border-indigo-500'
-              : 'border-slate-200 dark:border-white/10',
-          selected ? 'ring-2 ring-indigo-500/40' : '',
+              ? 'border-ember-500'
+              : 'border-ink-200 dark:border-white/10',
+          selected ? 'ring-2 ring-ember-500/40' : '',
         ].join(' ')}
       >
         {/* Re-keyed on each arrival so the glow animation restarts. */}
@@ -62,21 +62,21 @@ export const WidgetCard = memo(function WidgetCard({
         {busy && <span aria-hidden="true" className="fs-widget-busy" />}
 
         <div
-          className="flex shrink-0 cursor-move items-center gap-2 border-b border-slate-200/80 bg-gradient-to-b from-slate-50 to-white px-3 dark:border-white/10 dark:from-slate-800/80 dark:to-slate-900/80"
+          className="flex shrink-0 cursor-move items-center gap-2 border-b border-ink-200/80 bg-gradient-to-b from-ink-50 to-white px-3 dark:border-white/10 dark:from-ink-800/80 dark:to-ink-900/80"
           style={{ height: HEADER }}
         >
-          <span className="grid size-6 place-items-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+          <span className="grid size-6 place-items-center rounded-lg bg-ember-500/10 text-ember-600 dark:text-ember-300">
             <WidgetIcon type={spec.type} size={14} />
           </span>
-          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-800 dark:text-ink-100">
             {node.label}
           </span>
-          <span className="text-[10px] font-medium tracking-wide text-slate-400 uppercase">
+          <span className="text-[10px] font-medium tracking-wide text-ink-400 uppercase">
             {meta.name}
           </span>
           <span
             aria-hidden="true"
-            className={`size-2 rounded-full ${error ? 'bg-red-500' : busy ? 'animate-pulse bg-amber-400' : 'fs-live-dot bg-emerald-500'}`}
+            className={`size-2 rounded-full ${error ? 'bg-red-500' : busy ? 'animate-pulse bg-saffron-400' : 'fs-live-dot bg-lagoon-500'}`}
           />
         </div>
 
@@ -100,7 +100,7 @@ export const WidgetCard = memo(function WidgetCard({
         </div>
 
         <div
-          className="flex shrink-0 items-center gap-2 border-t border-slate-200/80 px-3 text-xs dark:border-white/10"
+          className="flex shrink-0 items-center gap-2 border-t border-ink-200/80 px-3 text-xs dark:border-white/10"
           style={{ height: FOOTER }}
         >
           {error ? (
@@ -109,16 +109,16 @@ export const WidgetCard = memo(function WidgetCard({
             </span>
           ) : meta.emits ? (
             <>
-              <span className="text-slate-500 dark:text-slate-400">output</span>
+              <span className="text-ink-500 dark:text-ink-400">output</span>
               <span
                 data-testid="widget-output"
-                className="truncate rounded-md bg-indigo-500/10 px-1.5 py-0.5 font-mono font-semibold text-indigo-700 dark:text-indigo-200"
+                className="truncate rounded-md bg-ember-500/10 px-1.5 py-0.5 font-mono font-semibold text-ember-700 dark:text-ember-200"
               >
                 {hasOutput ? previewValue(output, 32) : 'none yet'}
               </span>
             </>
           ) : (
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-ink-500 dark:text-ink-400">
               {receivedAt === undefined ? 'waiting for input' : 'receiving'}
             </span>
           )}
@@ -127,7 +127,7 @@ export const WidgetCard = memo(function WidgetCard({
               href={spec.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-auto shrink-0 text-indigo-600 hover:underline dark:text-indigo-300"
+              className="ml-auto shrink-0 text-ember-600 hover:underline dark:text-ember-300"
               title="If the page stays blank, the site doesn't allow embedding"
             >
               Open ↗

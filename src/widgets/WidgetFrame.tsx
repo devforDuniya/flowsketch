@@ -95,7 +95,7 @@ export function WidgetFrame({
     <iframe
       ref={frameRef}
       title={title}
-      className="block h-full w-full border-0 bg-white dark:bg-slate-950"
+      className="block h-full w-full border-0 bg-white dark:bg-ink-950"
       sandbox={
         spec.type === 'url' ? SANDBOX.url : spec.type === 'html' ? SANDBOX.custom : SANDBOX.builtin
       }
