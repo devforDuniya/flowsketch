@@ -78,3 +78,18 @@ export const ExportIcon = () => (
     <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
   </Icon>
 );
+
+export const HomeIcon = () => (
+  <Icon>
+    <path d="M3 11l9-7 9 7" />
+    <path d="M5 10v10h5v-6h4v6h5V10" />
+  </Icon>
+);
+
+export const GuideIcon = () => (
+  <Icon>
+    <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+    <path d="M4 21a2 2 0 0 1 2-2h13v2H6" />
+    <path d="M9 8h6M9 12h4" />
+  </Icon>
+);

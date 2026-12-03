@@ -9,6 +9,8 @@ import { GLASS_SURFACE } from './glass';
 import { ThemeToggle } from './ThemeToggle';
 import {
   FitIcon,
+  GuideIcon,
+  HomeIcon,
   KeyboardIcon,
   LogoMark,
   ResetZoomIcon,
@@ -19,6 +21,8 @@ import {
 import { ToolbarButton } from './ToolbarButton';
 
 const EPSILON = 1e-9;
+const linkFocus =
+  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600';
 
 function Divider() {
   return <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-900/10 dark:bg-white/15" />;
@@ -39,11 +43,21 @@ export function Toolbar() {
       >
         <Link
           to="/"
-          aria-label="FlowSketch home"
-          title="FlowSketch home"
-          className="grid size-9 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600"
+          aria-label="Home"
+          title="Back to the FlowSketch home page"
+          className={`flex h-9 items-center gap-1.5 rounded-xl pr-2.5 pl-1.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10 ${linkFocus}`}
         >
           <LogoMark />
+          <HomeIcon />
+          <span className="hidden sm:inline">Home</span>
+        </Link>
+        <Link
+          to="/architecture"
+          aria-label="How FlowSketch works"
+          title="How FlowSketch works (architecture guide)"
+          className={`grid size-9 place-items-center rounded-xl text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10 ${linkFocus}`}
+        >
+          <GuideIcon />
         </Link>
         <Divider />
         <ToolbarButton
