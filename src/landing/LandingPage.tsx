@@ -1,5 +1,6 @@
 import { MotionConfig, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useScrollToHash } from '../app/useScrollToHash';
 import { REPO_URL } from '../app/links';
 import { FeatureGrid } from './FeatureGrid';
 import { HeroDiagram } from './HeroDiagram';
@@ -23,6 +24,8 @@ const rise = (delay: number) => ({
  * keycap demo) check useReducedMotion as well.
  */
 export default function LandingPage() {
+  useScrollToHash();
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative isolate min-h-full overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
