@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { GITHUB_PROFILE_URL, LINKEDIN_URL, PORTFOLIO_URL, REPO_URL } from '../app/links';
 import LandingPage from './LandingPage';
+import { LAUNCH_VIDEO_POSTER, LAUNCH_VIDEO_SRC } from './LaunchVideo';
 
 function renderLanding() {
   render(
@@ -17,6 +18,7 @@ describe('landing page', () => {
     renderLanding();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     for (const name of [
+      /See it in twenty seconds/,
       /Built from first principles/,
       /From sketch to a flow/,
       /Fast from the keyboard/,
@@ -43,6 +45,17 @@ describe('landing page', () => {
       expect(href).toMatch(/^(\/|#(main|features|how-it-works|shortcuts)$|https:\/\/)/);
       expect(href).not.toBe('#');
     }
+  });
+
+  it('shows the launch video with controls, a poster and no autoplay or preload', () => {
+    renderLanding();
+    const video = screen.getByLabelText<HTMLVideoElement>(/FlowSketch launch video/);
+    expect(video.tagName).toBe('VIDEO');
+    expect(video).toHaveAttribute('src', LAUNCH_VIDEO_SRC);
+    expect(video).toHaveAttribute('poster', LAUNCH_VIDEO_POSTER);
+    expect(video).toHaveAttribute('controls');
+    expect(video).toHaveAttribute('preload', 'none');
+    expect(video).not.toHaveAttribute('autoplay');
   });
 
   it('offers a skip link to the main content', () => {

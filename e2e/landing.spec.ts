@@ -69,4 +69,25 @@ test.describe('landing page', () => {
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
   });
+
+  test('the launch video is served and can play', async ({ page, request }) => {
+    await page.goto('/');
+    const video = page.getByLabel(/FlowSketch launch video/);
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toBeVisible();
+    const src = await video.getAttribute('src');
+    const poster = await video.getAttribute('poster');
+    const media = await request.get(src ?? '');
+    expect(media.ok()).toBe(true);
+    expect(media.headers()['content-type']).toContain('video/mp4');
+    expect((await request.get(poster ?? '')).ok()).toBe(true);
+    // The browser can decode it: metadata loads and reports the 20 s length.
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.preload = 'metadata';
+      el.load();
+    });
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => Math.round(el.duration)))
+      .toBe(20);
+  });
 });

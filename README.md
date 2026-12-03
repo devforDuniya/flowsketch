@@ -3,9 +3,13 @@
 [![CI](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml/badge.svg)](https://github.com/devforDuniya/flowsketch/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically, **play the flow**, and run **live widgets**: calculators, scripts, charts, text prompts, displays and any HTML app or web page, each in a sandboxed iframe, passing real values to each other along the edges while you watch them travel. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout, the dataflow runtime and all animation are hand-written and covered by **466 unit tests and 43 end-to-end tests**.
+FlowSketch is a browser-based diagram editor built from scratch on SVG, with a Canvas minimap and an animated landing page. You create nodes, connect them with curved Bézier edges, pan and zoom, undo and redo, and export to SVG, PNG or JSON. On top of that, it can lay a diagram out automatically, **play the flow**, and run **live widgets**: calculators, scripts, charts, text prompts, displays and any HTML app or web page, each in a sandboxed iframe, passing real values to each other along the edges while you watch them travel. No diagram or graph library is used. Rendering, hit-testing, pan/zoom math, edge geometry, auto-layout, the dataflow runtime and all animation are hand-written and covered by **525 unit tests and 55 end-to-end tests**.
 
 **Live demo:** [flowsketch-lemon.vercel.app](https://flowsketch-lemon.vercel.app) · [editor](https://flowsketch-lemon.vercel.app/editor) · [how it works](https://flowsketch-lemon.vercel.app/architecture)
+
+[![Watch the 20-second FlowSketch launch video: a template builds itself, the flow plays, and 6 × 7 travels down a wire as 42 and lands as 49.56](docs/launch-video.jpg)](https://flowsketch-lemon.vercel.app/media/flowsketch-launch.mp4)
+
+<sub>20-second launch video, recorded from the real editor ([MP4](https://flowsketch-lemon.vercel.app/media/flowsketch-launch.mp4)). It also plays on the [landing page](https://flowsketch-lemon.vercel.app/#video).</sub>
 
 ![The FlowSketch editor showing a sign-up funnel template, the properties panel and the minimap](docs/editor.png)
 
