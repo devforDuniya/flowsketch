@@ -1,9 +1,14 @@
 import { memo, type PointerEvent } from 'react';
+import { arcLengthTable, pointAtFraction } from '../../geometry/arcLength';
 import { curveToPath, edgeCurve, portPosition } from '../../geometry/bezier';
 import { nodeRect } from '../../model/doc';
 import type { Id } from '../../model/types';
 import { useDocumentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
+import { widgetRuntime } from '../../widgets/instance';
+import { useRuntime } from '../../widgets/runtime';
+import { ValueBadge } from '../../widgets/ValueBadge';
+import { isDataWire } from '../../widgets/wires';
 import {
   ARROW_MARKER_ID,
   ARROW_MARKER_SELECTED_ID,
@@ -24,16 +29,21 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
   const target = useDocumentStore((s) => (edge ? s.doc.nodes[edge.target] : undefined));
   const selected = useUiStore((s) => s.selectedEdgeIds.has(id));
   const enterDelay = useUiStore((s) => s.entering.get(id));
+  // A wire between widgets shows the latest value its source emitted.
+  const hasValue = useRuntime(widgetRuntime, (s) => (edge ? s.outputs.has(edge.source) : false));
+  const value = useRuntime(widgetRuntime, (s) => (edge ? s.outputs.get(edge.source) : undefined));
   if (!edge || !source || !target) return null;
 
-  const d = curveToPath(
-    edgeCurve(
-      portPosition(nodeRect(source), edge.sourcePort),
-      edge.sourcePort,
-      portPosition(nodeRect(target), edge.targetPort),
-      edge.targetPort,
-    ),
+  const curve = edgeCurve(
+    portPosition(nodeRect(source), edge.sourcePort),
+    edge.sourcePort,
+    portPosition(nodeRect(target), edge.targetPort),
+    edge.targetPort,
   );
+  const d = curveToPath(curve);
+  const dataWire = isDataWire(source, target);
+  const middle =
+    dataWire && hasValue ? pointAtFraction(curve, arcLengthTable(curve, 24), 0.5) : null;
 
   const onPointerDown = (event: PointerEvent<SVGPathElement>) => {
     const ui = uiStore.getState();
@@ -44,12 +54,12 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
   };
 
   return (
-    <g data-edge-id={id} data-selected={selected || undefined}>
+    <g data-edge-id={id} data-selected={selected || undefined} data-wire={dataWire || undefined}>
       <path
         d={d}
         fill="none"
-        stroke={selected ? EDGE_SELECTED_COLOR : EDGE_COLOR}
-        strokeWidth={selected ? 2.5 : 1.75}
+        stroke={selected || dataWire ? EDGE_SELECTED_COLOR : EDGE_COLOR}
+        strokeWidth={selected ? 2.5 : dataWire ? 2.25 : 1.75}
         markerEnd={`url(#${selected ? ARROW_MARKER_SELECTED_ID : ARROW_MARKER_ID})`}
         pointerEvents="none"
         // Entrance: pathLength=1 lets the dash animation draw the line from 0 to 1.
@@ -57,6 +67,20 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
         className={enterDelay === undefined ? undefined : 'fs-edge-enter'}
         style={enterDelay === undefined ? undefined : { animationDelay: `${enterDelay}ms` }}
       />
+      {dataWire && (
+        // Streaming dashes on top: this wire carries data, flowing source → target.
+        <path
+          d={d}
+          fill="none"
+          stroke="white"
+          strokeOpacity={0.85}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          className="fs-live-wire"
+          pointerEvents="none"
+        />
+      )}
+      {middle && <ValueBadge x={middle.x} y={middle.y} value={value} />}
       {/* Wide transparent twin of the path: makes a thin curve easy to click. */}
       <path
         d={d}

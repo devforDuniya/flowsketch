@@ -5,6 +5,7 @@ import { useDocumentStore } from '../../store/documentStore';
 import { uiStore, useUiStore } from '../../store/uiStore';
 import { useNodeDrag } from '../interactions/useNodeDrag';
 import { NodeShape } from './NodeShape';
+import { WidgetCard } from '../../widgets/WidgetCard';
 import { Ports } from './Ports';
 
 /**
@@ -77,26 +78,32 @@ export const NodeView = memo(function NodeView({ id }: { id: Id }) {
         className={enterDelay === undefined ? undefined : 'fs-node-enter'}
         style={enterDelay === undefined ? undefined : { animationDelay: `${enterDelay}ms` }}
       >
-        <NodeShape
-          shape={node.shape}
-          width={node.width}
-          height={node.height}
-          fill={swatch.fill}
-          stroke={selected ? SELECTION_COLOR : swatch.stroke}
-          strokeWidth={selected ? 2.5 : 1.5}
-        />
-        <text
-          x={node.width / 2}
-          y={node.height / 2}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fontSize={14}
-          fill={NODE_TEXT_COLOR}
-          pointerEvents="none"
-          visibility={editing ? 'hidden' : undefined}
-        >
-          {node.label}
-        </text>
+        {node.widget ? (
+          <WidgetCard node={node} spec={node.widget} selected={selected} />
+        ) : (
+          <>
+            <NodeShape
+              shape={node.shape}
+              width={node.width}
+              height={node.height}
+              fill={swatch.fill}
+              stroke={selected ? SELECTION_COLOR : swatch.stroke}
+              strokeWidth={selected ? 2.5 : 1.5}
+            />
+            <text
+              x={node.width / 2}
+              y={node.height / 2}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={14}
+              fill={NODE_TEXT_COLOR}
+              pointerEvents="none"
+              visibility={editing ? 'hidden' : undefined}
+            >
+              {node.label}
+            </text>
+          </>
+        )}
       </g>
       <Ports nodeId={id} width={node.width} height={node.height} visible={selected} />
     </g>

@@ -14,6 +14,15 @@ export interface PointerTrackHandlers {
  *
  * Returns `stop`, which ends tracking early without calling onEnd.
  */
+let activeGestures = 0;
+
+/** Marks <html data-gesture> while any gesture runs; CSS uses it to stop iframes capturing the pointer. */
+function setGestureActive(delta: 1 | -1): void {
+  activeGestures = Math.max(0, activeGestures + delta);
+  if (activeGestures > 0) document.documentElement.dataset.gesture = '';
+  else delete document.documentElement.dataset.gesture;
+}
+
 export function trackPointer(
   target: PointerTarget,
   pointerId: number,
@@ -39,6 +48,7 @@ export function trackPointer(
   function stop() {
     if (!active) return;
     active = false;
+    setGestureActive(-1);
     target.removeEventListener('pointermove', move);
     target.removeEventListener('pointerup', up);
     target.removeEventListener('pointercancel', cancel);
@@ -46,6 +56,7 @@ export function trackPointer(
     if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
   }
 
+  setGestureActive(1);
   target.setPointerCapture(pointerId);
   target.addEventListener('pointermove', move);
   target.addEventListener('pointerup', up);

@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { connectWidgetRuntime } from '../widgets/instance';
 import { Canvas } from './canvas/Canvas';
 import { TemplatesDialog } from '../templates/TemplatesDialog';
 import { StudioRail } from './studio/StudioRail';
@@ -14,6 +16,7 @@ import { Toolbar } from './ui/Toolbar';
 
 export default function EditorPage() {
   useSpaceToPan();
+  useEffect(connectWidgetRuntime, []);
   useEditorShortcuts();
 
   return (
