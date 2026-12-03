@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDocumentStore } from '../../store/documentStore';
 import { exportDiagram, importDiagramFile, type ExportFormat } from '../fileActions';
-import { GLASS_SURFACE } from './glass';
+import { POPOVER_SURFACE } from './glass';
 import { ExportIcon, ImportIcon } from './icons';
 import { ToolbarButton } from './ToolbarButton';
 
@@ -91,7 +91,7 @@ export function ExportMenu() {
       {open && (
         <div
           id={panelId}
-          className={`absolute top-full right-0 mt-2 flex w-44 flex-col rounded-xl p-1 ${GLASS_SURFACE}`}
+          className={`absolute top-full right-0 mt-2 flex w-44 flex-col rounded-xl p-1 ${POPOVER_SURFACE}`}
         >
           {EXPORT_OPTIONS.map(({ format, label, needsContent }) => (
             <button

@@ -301,4 +301,21 @@ test.describe('live widgets', () => {
     await expect(page.locator('[data-node-id][data-selected]')).toHaveCount(1);
     await expect(added.getByTestId('widget-output')).toHaveText('42');
   });
+
+  test('the widget menu stays on screen and scrolls in a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 520 });
+    await page.goto('/editor');
+    await expect(page.getByTestId('canvas')).toBeVisible();
+    await page.getByRole('button', { name: 'Add widget' }).click();
+    const menu = page.getByRole('menu', { name: 'Widgets' });
+    const box = await menu.boundingBox();
+    if (!box) throw new Error('menu not visible');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(520);
+    expect(await menu.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+    // The last item is reachable and works.
+    await page.getByRole('menuitem', { name: /Web page/ }).click();
+    await expect(page.locator('[data-widget-type="url"]')).toBeVisible();
+  });
 });
