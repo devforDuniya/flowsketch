@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 const imported: DiagramDoc = {
-  version: 1,
+  version: 2,
   nodes: {
     x: {
       id: 'x',

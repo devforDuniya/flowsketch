@@ -105,7 +105,7 @@ describe('replaceDocument', () => {
     const { store } = storeWithNode();
     const before = store.getState().doc;
     const imported: DiagramDoc = {
-      version: 1,
+      version: 2,
       nodes: {
         x: {
           id: 'x',

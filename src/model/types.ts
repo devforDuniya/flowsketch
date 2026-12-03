@@ -1,4 +1,5 @@
 import type { PortSide } from '../geometry/bezier';
+import type { WidgetSpec } from '../widgets/types';
 import type { PaletteColor } from './palette';
 
 export type Id = string;
@@ -16,6 +17,8 @@ export interface DiagramNode {
   label: string;
   shape: Shape;
   fill: PaletteColor;
+  /** Present when the node is a live widget (an app, script, display…) rather than a plain shape. */
+  widget?: WidgetSpec;
 }
 
 export interface DiagramEdge {
@@ -26,7 +29,8 @@ export interface DiagramEdge {
   targetPort: PortSide;
 }
 
-export const DOC_VERSION = 1;
+/** v2 added widget nodes; v1 documents are migrated on load (see persistence/schema.ts). */
+export const DOC_VERSION = 2;
 
 /**
  * The undoable, persisted document. Nodes and edges are keyed by id so a

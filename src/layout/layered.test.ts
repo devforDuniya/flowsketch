@@ -12,7 +12,7 @@ function graph(
   at: Record<string, [number, number]> = {},
 ): DiagramDoc {
   return {
-    version: 1,
+    version: 2,
     nodes: Object.fromEntries(ids.map((id) => [id, node(id, ...(at[id] ?? [0, 0]))])),
     nodeOrder: ids,
     edges: Object.fromEntries(

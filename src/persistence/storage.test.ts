@@ -17,7 +17,7 @@ function memoryStorage(
 }
 
 const sample: DiagramDoc = {
-  version: 1,
+  version: 2,
   nodes: {
     a: {
       id: 'a',
