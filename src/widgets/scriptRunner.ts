@@ -45,6 +45,7 @@ export interface WorkerLike {
 let workerUrl: string | null = null;
 
 function createScriptWorker(): WorkerLike {
+  if (typeof Worker === 'undefined') throw new Error('Web Workers are unavailable');
   workerUrl ??= URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
   return new Worker(workerUrl, { name: 'flowsketch-script' });
 }
@@ -70,7 +71,16 @@ export function createWorkerRunner(
         resolve({ ok: false, error: 'Cancelled.' });
         return;
       }
-      const worker = createWorker();
+      let worker: WorkerLike;
+      try {
+        worker = createWorker();
+      } catch {
+        resolve({
+          ok: false,
+          error: 'Scripts need Web Worker support, which this environment lacks.',
+        });
+        return;
+      }
       let settled = false;
       const finish = (result: ScriptResult) => {
         if (settled) return;
