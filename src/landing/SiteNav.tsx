@@ -21,15 +21,18 @@ export function SiteNav() {
           FlowSketch
         </Link>
         <div className="hidden items-center sm:flex">
-          <a href="#features" className={navLink}>
+          <a href="/#features" className={navLink}>
             Features
           </a>
-          <a href="#how-it-works" className={navLink}>
+          <a href="/#how-it-works" className={navLink}>
             How it works
           </a>
-          <a href="#shortcuts" className={navLink}>
+          <a href="/#shortcuts" className={navLink}>
             Shortcuts
           </a>
+          <Link to="/architecture" className={navLink}>
+            Architecture
+          </Link>
           <a href={REPO_URL} target="_blank" rel="noreferrer" className={navLink}>
             GitHub
           </a>
