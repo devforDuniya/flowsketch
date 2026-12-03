@@ -6,6 +6,7 @@ import { FeatureGrid } from './FeatureGrid';
 import { HeroDiagram } from './HeroDiagram';
 import { HERO_BUILD_SECONDS } from './heroGraph';
 import { HowItWorks } from './HowItWorks';
+import { LaunchVideo } from './LaunchVideo';
 import { LiquidBackground } from './LiquidBackground';
 import { ShortcutShowcase } from './ShortcutShowcase';
 import { SiteFooter } from './SiteFooter';
@@ -108,6 +109,7 @@ export default function LandingPage() {
             </motion.div>
           </section>
 
+          <LaunchVideo />
           <FeatureGrid />
           <HowItWorks />
           <ShortcutShowcase />
