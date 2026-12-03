@@ -100,7 +100,9 @@ export function WidgetFrame({
         spec.type === 'url' ? SANDBOX.url : spec.type === 'html' ? SANDBOX.custom : SANDBOX.builtin
       }
       referrerPolicy="strict-origin-when-cross-origin"
-      loading="lazy"
+      // Only third-party pages load lazily. Apps must start even off-screen:
+      // a Number widget out of view still has to emit its starting value.
+      loading={spec.type === 'url' ? 'lazy' : undefined}
       {...(src ? { src } : { srcDoc: srcDoc ?? '' })}
     />
   );
