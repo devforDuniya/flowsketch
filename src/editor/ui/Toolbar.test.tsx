@@ -21,6 +21,15 @@ function renderEditor() {
 const zoomLevel = () => screen.getByLabelText('Zoom level').textContent;
 
 describe('toolbar', () => {
+  it('links back to the home page and to the architecture guide', () => {
+    renderEditor();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'How FlowSketch works' })).toHaveAttribute(
+      'href',
+      '/architecture',
+    );
+  });
+
   it('shows the zoom as a percentage and updates it with zoom in and zoom out', async () => {
     const user = userEvent.setup();
     renderEditor();

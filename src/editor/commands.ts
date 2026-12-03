@@ -1,5 +1,11 @@
+import { snapPoint } from '../geometry/snap';
+import { screenToWorld } from '../geometry/transform';
+import { createEmptyDoc } from '../model/doc';
+import type { Id } from '../model/types';
 import { documentStore } from '../store/documentStore';
 import { uiStore } from '../store/uiStore';
+import { viewportStore } from '../store/viewportStore';
+import { playbackStore } from './studio/playbackStore';
 
 /**
  * Editor commands: the operations behind keyboard shortcuts and buttons.
@@ -61,5 +67,37 @@ export function renameSelectedNode(): boolean {
   const [id] = selectedNodeIds;
   if (id === undefined || !(id in documentStore.getState().doc.nodes)) return false;
   startEditing(id);
+  return true;
+}
+
+let addCascade = 0;
+
+/**
+ * Adds a node in the middle of the view (the button equivalent of a
+ * double-click), cascading repeated adds so they don't stack exactly, and
+ * selects it.
+ */
+export function addNodeAtCenter(): Id {
+  const { viewport, canvasSize } = viewportStore.getState();
+  const middle = screenToWorld({ x: canvasSize.width / 2, y: canvasSize.height / 2 }, viewport);
+  const offset = (addCascade++ % 6) * 24;
+  const point = { x: middle.x + offset, y: middle.y + offset };
+  const center = uiStore.getState().snapToGrid ? snapPoint(point) : point;
+  const id = documentStore.getState().addNode({ center });
+  uiStore.getState().selectOnly([id]);
+  return id;
+}
+
+/**
+ * Removes everything as one undoable step. Playback stops (its schedule
+ * refers to nodes that are gone) and the selection is cleared. Returns false
+ * when there was nothing to clear, or a gesture is in progress.
+ */
+export function clearCanvas(): boolean {
+  const { doc, transactionBase } = documentStore.getState();
+  if (doc.nodeOrder.length === 0 || transactionBase) return false;
+  playbackStore.getState().stop();
+  documentStore.getState().replaceDocument(createEmptyDoc());
+  uiStore.getState().clearSelection();
   return true;
 }

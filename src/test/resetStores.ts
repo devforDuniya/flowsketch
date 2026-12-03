@@ -23,6 +23,7 @@ export function resetStores(): void {
     connection: null,
     marquee: null,
     shortcutsOpen: false,
+    clearConfirmOpen: false,
     notice: null,
     templatesOpen: false,
     widgetMenuOpen: false,

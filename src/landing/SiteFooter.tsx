@@ -35,6 +35,11 @@ export function SiteFooter() {
               Editor
             </Link>
           </li>
+          <li>
+            <Link to="/architecture" className={footerLink}>
+              Architecture
+            </Link>
+          </li>
         </ul>
       </div>
     </footer>
