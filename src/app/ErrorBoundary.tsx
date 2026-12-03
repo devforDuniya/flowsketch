@@ -39,6 +39,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
             : 'The page hit an unexpected error. Reloading usually fixes it.'}{' '}
           Your diagram is saved in this browser.
         </p>
+        {outdated && import.meta.env.DEV && (
+          // In development this comes from Vite's dependency cache, which a
+          // reload can't fix: the running server keeps serving stale files.
+          <p className="max-w-md rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+            Running locally? Stop the dev server (Ctrl+C) and start it again with{' '}
+            <code className="font-mono font-semibold">npm run dev -- --force</code>, then reload.
+          </p>
+        )}
         <button
           type="button"
           onClick={() => {

@@ -29,6 +29,8 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('heading', { name: 'FlowSketch was updated' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Your diagram is saved in this browser.');
+    // Tests run in development mode, where a reload alone can't help.
+    expect(screen.getByRole('alert')).toHaveTextContent('npm run dev -- --force');
   });
 
   it('shows a general message for other errors instead of a blank page', () => {
