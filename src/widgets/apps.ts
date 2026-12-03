@@ -93,7 +93,7 @@ body.fs-received { animation: fs-received 0.8s ease-out; }
 @keyframes fs-received { 0% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 24px rgb(99 102 241 / 0.25); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 button, input, textarea, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); font-size: 12px; }
-.waiting { color: var(--muted); display: grid; place-items: center; height: 100%; text-align: center; }
+.waiting { color: var(--muted); display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; }
 .waiting::after { content: '…'; animation: dots 1.2s steps(3) infinite; display: inline-block; width: 1em; text-align: left; }
 @keyframes dots { 0% { clip-path: inset(0 66% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -142,12 +142,13 @@ function calculator(): string {
     title: 'Calculator',
     csp: STRICT_CSP,
     css: `
-body { padding: 10px; }
-.screen { border-radius: 12px; background: var(--accent-soft); padding: 10px 12px; margin-bottom: 10px; text-align: right; }
+/* Fill the widget at any size: the keypad takes whatever height is left. */
+body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.screen { flex: none; border-radius: 12px; background: var(--accent-soft); padding: 8px 12px; text-align: right; }
 .expr { min-height: 18px; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 output { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; }
-.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-button { border: 0; border-radius: 10px; padding: 10px 0; background: var(--key); cursor: pointer; font-weight: 500; transition: transform .06s, filter .15s; }
+.keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+button { border: 0; border-radius: 10px; padding: 0; min-height: 0; background: var(--key); cursor: pointer; font-weight: 500; transition: transform .06s, filter .15s; }
 button:hover { filter: brightness(0.96); } button:active { transform: scale(0.95); }
 button.op { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 button.eq { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; font-weight: 700; }

@@ -173,7 +173,7 @@ describe('widget runtime', () => {
   it('rejects values that cannot travel along a wire', () => {
     const { runtime } = setup([widget('a', 'script'), widget('b', 'display')], [['a', 'b']]);
     expect(runtime.emit('a', Number.NaN)).toBe(false);
-    expect(runtime.store.getState().errors.get('a')).toMatch(/plain JSON/);
+    expect(runtime.store.getState().errors.get('a')).toMatch(/NaN or Infinity/);
   });
 
   it('re-delivers when a wire is connected, and forgets deleted widgets', () => {

@@ -143,3 +143,10 @@ describe('markdownToHtml', () => {
     expect(revived('**ok**')).toBe('<p><strong>ok</strong></p>');
   });
 });
+
+describe('checkValue messages', () => {
+  it('explains NaN and Infinity in plain terms', () => {
+    const result = checkValue(Number.NaN);
+    expect(!result.ok && result.error).toMatch(/NaN or Infinity.*Is an input missing/);
+  });
+});
