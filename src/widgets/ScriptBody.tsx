@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { Id } from '../model/types';
+import { documentStore } from '../store/documentStore';
 import { runScript, widgetRuntime } from './instance';
 import { previewValue, type WidgetValue } from './protocol';
 import { useRuntime } from './runtime';
@@ -38,8 +39,13 @@ export function ScriptBody({ nodeId, code }: { nodeId: Id; code: string }) {
       });
     };
     const unregister = widgetRuntime.register(nodeId, run);
-    // Nothing wired in yet: run once so generators like `return [1, 2, 3]` produce output.
-    if (!widgetRuntime.inputsFor(nodeId)) run(undefined, {});
+    // A script with no incoming wires runs once by itself, so generators like
+    // `return [1, 2, 3]` produce output. A wired script waits for its first
+    // value instead of running on `undefined` (where `input * 1.18` is NaN).
+    const wired = Object.values(documentStore.getState().doc.edges).some(
+      (edge) => edge.target === nodeId,
+    );
+    if (!wired) run(undefined, {});
     return () => {
       unregister();
       controller?.abort();

@@ -30,6 +30,10 @@ export function startAutosave({
   target = window,
 }: AutosaveOptions): () => void {
   let lastSaved = store.getState().doc;
+  // Content as last written (or as found in storage at start). Skipping
+  // identical writes matters with several tabs open: adopting another tab's
+  // save must not write the same content back and wake that tab again.
+  let lastJson = JSON.stringify(lastSaved);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const flush = () => {
@@ -39,7 +43,15 @@ export function startAutosave({
     }
     const { doc, transactionBase } = store.getState();
     if (transactionBase !== null || doc === lastSaved) return;
-    if (saveDiagram(storage, doc)) lastSaved = doc;
+    const json = JSON.stringify(doc);
+    if (json === lastJson) {
+      lastSaved = doc;
+      return;
+    }
+    if (saveDiagram(storage, doc)) {
+      lastSaved = doc;
+      lastJson = json;
+    }
   };
 
   const unsubscribe = store.subscribe((state) => {

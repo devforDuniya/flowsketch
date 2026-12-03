@@ -42,6 +42,13 @@ export function checkValue(value: WidgetValue): { ok: true } | { ok: false; erro
   try {
     json = strictStringify(value);
   } catch (error) {
+    if (error instanceof Error && error.message === 'non-finite number') {
+      return {
+        ok: false,
+        error:
+          'The result is NaN or Infinity, which can’t be sent. Is an input missing or not a number?',
+      };
+    }
     return { ok: false, error: `Only plain JSON can travel along a wire (${String(error)}).` };
   }
   if (json === undefined) return { ok: false, error: 'Only plain JSON can travel along a wire.' };

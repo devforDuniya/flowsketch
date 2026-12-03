@@ -92,3 +92,31 @@ describe('autosave', () => {
     expect(writes).toHaveLength(1);
   });
 });
+
+const visiblePage: { visibilityState: DocumentVisibilityState } = { visibilityState: 'visible' };
+
+describe('autosave with several tabs', () => {
+  it('does not write content identical to what it last wrote (no ping-pong between tabs)', () => {
+    vi.useFakeTimers();
+    const writes: string[] = [];
+    const store = createTestStore();
+    const stop = startAutosave({
+      store,
+      storage: { getItem: () => null, setItem: (_k, v) => writes.push(v) },
+      delayMs: 10,
+      target: Object.assign(new EventTarget(), { document: visiblePage }),
+    });
+    const id = store.getState().addNode({ center: { x: 0, y: 0 } });
+    vi.advanceTimersByTime(10);
+    expect(writes).toHaveLength(1);
+    // Same content arriving as a new object (as when another tab's save is adopted).
+    const saved = parseDiagramJson(writes[0] ?? '');
+    if (!saved.ok) throw new Error('autosave wrote an invalid diagram');
+    store.getState().loadDocument(saved.doc);
+    vi.advanceTimersByTime(10);
+    expect(writes).toHaveLength(1);
+    expect(store.getState().doc.nodes[id]).toBeDefined();
+    stop();
+    vi.useRealTimers();
+  });
+});

@@ -39,6 +39,9 @@ export interface WidgetSpec {
   text?: string;
 }
 
+/** Smallest a widget may be resized to: room for its header, app and footer. */
+export const WIDGET_MIN_SIZE: Size = { width: 160, height: 120 };
+
 export const MAX_HTML_LENGTH = 100_000;
 export const MAX_CODE_LENGTH = 20_000;
 export const MAX_URL_LENGTH = 2048;

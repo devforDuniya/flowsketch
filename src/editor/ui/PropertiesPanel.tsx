@@ -8,6 +8,7 @@ import { documentStore, useDocumentStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
 import { deleteSelection } from '../commands';
 import { existingEdgeIds, existingNodeIds, summarizeNodes, type Shared } from '../selectionSummary';
+import { WIDGET_MIN_SIZE } from '../../widgets/types';
 import { WidgetProperties } from '../../widgets/WidgetProperties';
 import { GLASS_SURFACE } from './glass';
 
@@ -82,10 +83,13 @@ function SizeField({
   label,
   value,
   onCommit,
+  min = MIN_NODE_SIZE,
 }: {
   label: string;
   value: Shared<number>;
   onCommit: (value: number) => void;
+  /** Widgets need room for their header, app and footer. */
+  min?: number;
 }) {
   const id = useId();
   const shown = value === 'mixed' ? '' : String(value);
@@ -95,7 +99,7 @@ function SizeField({
     const number = Number(draft);
     setDraft(null);
     if (draft.trim() === '' || !Number.isFinite(number)) return;
-    onCommit(Math.round(Math.min(MAX_NODE_SIZE, Math.max(MIN_NODE_SIZE, number))));
+    onCommit(Math.round(Math.min(MAX_NODE_SIZE, Math.max(min, number))));
   };
   return (
     <div className="flex items-center gap-2">
@@ -107,7 +111,7 @@ function SizeField({
         id={id}
         type="number"
         inputMode="numeric"
-        min={MIN_NODE_SIZE}
+        min={min}
         max={MAX_NODE_SIZE}
         step={16}
         placeholder={value === 'mixed' ? 'Mixed' : undefined}
@@ -266,6 +270,7 @@ export function PropertiesPanel() {
                 <SizeField
                   key={`w-${nodeIds.join()}`}
                   label="Width"
+                  min={allWidgets ? WIDGET_MIN_SIZE.width : MIN_NODE_SIZE}
                   value={summary.width ?? 'mixed'}
                   onCommit={(width) => {
                     update(nodeIds, { width });
@@ -274,6 +279,7 @@ export function PropertiesPanel() {
                 <SizeField
                   key={`h-${nodeIds.join()}`}
                   label="Height"
+                  min={allWidgets ? WIDGET_MIN_SIZE.height : MIN_NODE_SIZE}
                   value={summary.height ?? 'mixed'}
                   onCommit={(height) => {
                     update(nodeIds, { height });

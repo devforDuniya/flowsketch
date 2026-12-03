@@ -318,4 +318,35 @@ test.describe('live widgets', () => {
     await page.getByRole('menuitem', { name: /Web page/ }).click();
     await expect(page.locator('[data-widget-type="url"]')).toBeVisible();
   });
+
+  test('widgets far off-screen still start, so pipelines compute without scrolling to them', async ({
+    page,
+  }) => {
+    await seed(
+      page,
+      [
+        {
+          id: 'num',
+          label: 'Far value',
+          x: 5000,
+          y: 4000,
+          w: 288,
+          h: 200,
+          widget: { type: 'number', value: 8 },
+        },
+        {
+          id: 'sq',
+          label: 'Square',
+          x: 5400,
+          y: 4000,
+          w: 320,
+          h: 224,
+          widget: { type: 'script', code: 'return input * input;' },
+        },
+      ],
+      [['num', 'sq']],
+    );
+    await expect(output(page, 'num')).toHaveText('8');
+    await expect(output(page, 'sq')).toHaveText('64');
+  });
 });
