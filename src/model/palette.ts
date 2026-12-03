@@ -1,3 +1,7 @@
+/**
+ * Fill ids are stored in saved diagrams, so they keep their original names;
+ * what users see is each swatch's `name` (e.g. id `blue` is shown as Lagoon).
+ */
 export const PALETTE_COLORS = [
   'white',
   'slate',
@@ -19,21 +23,33 @@ export interface Swatch {
 }
 
 export const PALETTE: Record<PaletteColor, Swatch> = {
-  white: { name: 'White', fill: '#ffffff', stroke: '#64748b' },
-  slate: { name: 'Slate', fill: '#e2e8f0', stroke: '#64748b' },
-  blue: { name: 'Blue', fill: '#bfdbfe', stroke: '#2563eb' },
-  green: { name: 'Green', fill: '#bbf7d0', stroke: '#16a34a' },
-  yellow: { name: 'Yellow', fill: '#fef08a', stroke: '#a16207' },
-  orange: { name: 'Orange', fill: '#fed7aa', stroke: '#ea580c' },
-  red: { name: 'Red', fill: '#fecaca', stroke: '#dc2626' },
-  purple: { name: 'Purple', fill: '#e9d5ff', stroke: '#9333ea' },
+  white: { name: 'Paper', fill: '#fffdf9', stroke: '#7d7468' },
+  slate: { name: 'Stone', fill: '#e6e0d6', stroke: '#7d7468' },
+  blue: { name: 'Lagoon', fill: '#bfe9df', stroke: '#1b9886' },
+  green: { name: 'Moss', fill: '#dbe8c4', stroke: '#719233' },
+  yellow: { name: 'Saffron', fill: '#ffe7a6', stroke: '#cc7406' },
+  orange: { name: 'Ember', fill: '#ffd6c2', stroke: '#e5521f' },
+  red: { name: 'Clay', fill: '#f7cfca', stroke: '#d0453a' },
+  purple: { name: 'Plum', fill: '#efd4e6', stroke: '#b0528f' },
 };
 
 /** Label colour used on every fill. */
-export const NODE_TEXT_COLOR = '#0f172a';
+export const NODE_TEXT_COLOR = '#1c1916';
 
-/** Outline colour for selected nodes and edges. */
-export const SELECTION_COLOR = '#6366f1';
+/** Outline colour for selected nodes and edges (ember-500). */
+export const SELECTION_COLOR = '#e5521f';
 
-/** Canvas backgrounds the outlines must stay visible against. */
-export const CANVAS_BACKGROUNDS = { light: '#f8fafc', dark: '#020617' } as const;
+/** Plain edge colour (ink-500). */
+export const EDGE_COLOR = '#7d7468';
+
+/**
+ * Data in motion: particles, pulses and value badges (lagoon). Kept apart
+ * from the selection colour so "what you picked" and "what is flowing"
+ * never look alike.
+ */
+export const FLOW_COLOR = '#1b9886';
+/** Pale inner glow of a flow particle (lagoon-200). */
+export const FLOW_GLOW = '#a3e6d6';
+
+/** Canvas backgrounds the outlines must stay visible against (ink-50, ink-950). */
+export const CANVAS_BACKGROUNDS = { light: '#f8f5f0', dark: '#141210' } as const;

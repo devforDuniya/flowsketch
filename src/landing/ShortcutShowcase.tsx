@@ -19,11 +19,11 @@ function Keycap({ label, pressed }: { label: string; pressed: boolean }) {
     <motion.kbd
       animate={
         pressed
-          ? { y: 2, boxShadow: '0 0 0 0 rgb(148 163 184)' }
-          : { y: 0, boxShadow: '0 3px 0 0 rgb(148 163 184)' }
+          ? { y: 2, boxShadow: '0 0 0 0 rgb(201 192 178)' }
+          : { y: 0, boxShadow: '0 3px 0 0 rgb(201 192 178)' }
       }
       transition={{ type: 'spring', stiffness: 600, damping: 22 }}
-      className="inline-flex min-w-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-sans text-sm font-medium text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+      className="inline-flex min-w-9 items-center justify-center rounded-lg border border-ink-300 bg-white px-2.5 py-1.5 font-sans text-sm font-medium text-ink-800 dark:border-ink-600 dark:bg-ink-800 dark:text-ink-100"
     >
       {label}
     </motion.kbd>
@@ -58,7 +58,7 @@ export function ShortcutShowcase() {
         <h2 id="shortcuts-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Fast from the keyboard
         </h2>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-ink-600 dark:text-ink-300">
           Everything has a shortcut. Press <kbd className="font-semibold">?</kbd> in the editor for
           the full list.
         </p>
@@ -76,8 +76,8 @@ export function ShortcutShowcase() {
               transition={{ duration: 0.5, delay: Math.floor(i / 2) * 0.06 }}
               className={`flex items-center justify-between gap-4 rounded-2xl border px-5 py-4 backdrop-blur-xl transition-colors ${
                 pressed
-                  ? 'border-indigo-300 bg-indigo-50/70 dark:border-indigo-500/50 dark:bg-indigo-500/10'
-                  : 'border-white/60 bg-white/55 dark:border-white/10 dark:bg-slate-900/50'
+                  ? 'border-ember-300 bg-ember-50/70 dark:border-ember-500/50 dark:bg-ember-500/10'
+                  : 'border-white/60 bg-white/55 dark:border-white/10 dark:bg-ink-900/50'
               }`}
             >
               <span className="font-medium">{entry.action}</span>

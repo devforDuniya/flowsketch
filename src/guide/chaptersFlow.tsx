@@ -11,14 +11,14 @@ export function Layout() {
         width={170}
         height={190}
         rx={14}
-        className="fill-slate-50 stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700"
+        className="fill-ink-50 stroke-ink-200 dark:fill-ink-900 dark:stroke-ink-700"
         strokeWidth={1.5}
       />
       <text
         x={x + 85}
         y={14}
         textAnchor="middle"
-        className="fill-slate-600 text-[12px] font-semibold dark:fill-slate-300"
+        className="fill-ink-600 text-[12px] font-semibold dark:fill-ink-300"
       >
         {title}
       </text>
@@ -36,30 +36,30 @@ export function Layout() {
         label="The four layout steps. One: a cycle is broken by temporarily reversing one edge. Two: each node goes one layer after its deepest predecessor. Three: nodes in each layer are reordered by the average position of their neighbours, removing a crossing. Four: final coordinates are computed from real node sizes."
       >
         {panel(10, '1 · Break cycles')}
-        <Box x={30} y={60} w={50} h={30} title="a" tone="sky" />
-        <Box x={110} y={120} w={50} h={30} title="b" tone="sky" />
-        <Box x={30} y={170} w={50} h={30} title="c" tone="sky" />
+        <Box x={30} y={60} w={50} h={30} title="a" tone="lagoon" />
+        <Box x={110} y={120} w={50} h={30} title="b" tone="lagoon" />
+        <Box x={30} y={170} w={50} h={30} title="c" tone="lagoon" />
         <Arrow d="M 80 80 L 110 125" />
         <Arrow d="M 115 150 L 82 175" />
         <Arrow d="M 55 168 V 92" dashed />
         {panel(205, '2 · Layer')}
-        <Box x={220} y={110} w={40} h={30} title="a" tone="indigo" />
-        <Box x={285} y={70} w={40} h={30} title="b" tone="indigo" />
-        <Box x={285} y={150} w={40} h={30} title="c" tone="indigo" />
-        <Box x={345} y={110} w={22} h={30} title="d" tone="indigo" />
+        <Box x={220} y={110} w={40} h={30} title="a" tone="ember" />
+        <Box x={285} y={70} w={40} h={30} title="b" tone="ember" />
+        <Box x={285} y={150} w={40} h={30} title="c" tone="ember" />
+        <Box x={345} y={110} w={22} h={30} title="d" tone="ember" />
         <Arrow d="M 260 120 L 284 90" />
         <Arrow d="M 260 130 L 284 160" />
         {panel(400, '3 · Reduce crossings')}
-        <Box x={420} y={70} w={40} h={30} title="p" tone="violet" />
-        <Box x={420} y={150} w={40} h={30} title="q" tone="violet" />
-        <Box x={510} y={70} w={40} h={30} title="x" tone="violet" />
-        <Box x={510} y={150} w={40} h={30} title="y" tone="violet" />
+        <Box x={420} y={70} w={40} h={30} title="p" tone="plum" />
+        <Box x={420} y={150} w={40} h={30} title="q" tone="plum" />
+        <Box x={510} y={70} w={40} h={30} title="x" tone="plum" />
+        <Box x={510} y={150} w={40} h={30} title="y" tone="plum" />
         <Arrow d="M 460 85 H 508" flow />
         <Arrow d="M 460 165 H 508" flow delay={0.5} />
         {panel(595, '4 · Place')}
-        <Box x={612} y={60} w={60} h={28} title="Start" tone="emerald" />
-        <Box x={612} y={150} w={60} h={28} title="Retry" tone="emerald" />
-        <Box x={700} y={105} w={58} h={28} title="Done" tone="emerald" />
+        <Box x={612} y={60} w={60} h={28} title="Start" tone="moss" />
+        <Box x={612} y={150} w={60} h={28} title="Retry" tone="moss" />
+        <Box x={700} y={105} w={58} h={28} title="Done" tone="moss" />
         <Arrow d="M 672 74 C 690 74, 690 119, 698 119" flow />
         <Arrow d="M 672 164 C 690 164, 690 119, 698 119" flow delay={0.7} />
       </Diagram>
@@ -113,14 +113,14 @@ export function Widgets() {
           width={280}
           height={110}
           rx={20}
-          className="fill-indigo-50 stroke-indigo-400 dark:fill-indigo-500/15 dark:stroke-indigo-400/70"
+          className="fill-ember-50 stroke-ember-400 dark:fill-ember-500/15 dark:stroke-ember-400/70"
           strokeWidth={2}
         />
         <text
           x={390}
           y={146}
           textAnchor="middle"
-          className="fill-slate-800 text-[15px] font-semibold dark:fill-slate-100"
+          className="fill-ink-800 text-[15px] font-semibold dark:fill-ink-100"
         >
           FlowSketch page
         </text>
@@ -128,7 +128,7 @@ export function Widgets() {
           x={390}
           y={170}
           textAnchor="middle"
-          className="fill-slate-500 text-[12px] dark:fill-slate-400"
+          className="fill-ink-500 text-[12px] dark:fill-ink-400"
         >
           document · widget runtime
         </text>
@@ -136,7 +136,7 @@ export function Widgets() {
           x={390}
           y={190}
           textAnchor="middle"
-          className="fill-slate-500 text-[12px] dark:fill-slate-400"
+          className="fill-ink-500 text-[12px] dark:fill-ink-400"
         >
           checks every message
         </text>
@@ -147,7 +147,7 @@ export function Widgets() {
           h={60}
           title="Calculator iframe"
           sub="sandbox: scripts only"
-          tone="sky"
+          tone="lagoon"
         />
         <Box
           x={560}
@@ -156,7 +156,7 @@ export function Widgets() {
           h={60}
           title="Display iframe"
           sub="HTML inside: no scripts"
-          tone="sky"
+          tone="lagoon"
         />
         <Box
           x={20}
@@ -165,7 +165,7 @@ export function Widgets() {
           h={60}
           title="Custom app iframe"
           sub="opaque origin, https only"
-          tone="violet"
+          tone="plum"
         />
         <Box
           x={560}
@@ -174,7 +174,7 @@ export function Widgets() {
           h={60}
           title="Script"
           sub="Web Worker · 1.5 s limit"
-          tone="amber"
+          tone="saffron"
         />
         <Box
           x={290}
@@ -183,7 +183,7 @@ export function Widgets() {
           h={60}
           title="Web page iframe"
           sub="its own origin, never ours"
-          tone="rose"
+          tone="clay"
         />
         <Arrow
           d="M 150 82 C 170 100, 220 120, 248 135"
@@ -229,11 +229,11 @@ export function Widgets() {
 
 export function ValueJourney() {
   const steps = [
-    { x: 10, title: 'Calculator', sub: 'you press =', tone: 'sky' as const },
-    { x: 165, title: 'Bridge', sub: 'checks the message', tone: 'slate' as const },
-    { x: 320, title: 'Runtime', sub: 'stores, then delivers', tone: 'indigo' as const },
-    { x: 475, title: 'Script', sub: 'input × 1.18', tone: 'amber' as const },
-    { x: 630, title: 'Display', sub: 'renders 49.56', tone: 'emerald' as const },
+    { x: 10, title: 'Calculator', sub: 'you press =', tone: 'lagoon' as const },
+    { x: 165, title: 'Bridge', sub: 'checks the message', tone: 'plain' as const },
+    { x: 320, title: 'Runtime', sub: 'stores, then delivers', tone: 'ember' as const },
+    { x: 475, title: 'Script', sub: 'input × 1.18', tone: 'saffron' as const },
+    { x: 630, title: 'Display', sub: 'renders 49.56', tone: 'moss' as const },
   ];
   return (
     <>
@@ -345,8 +345,16 @@ export function Scripts() {
         viewBox="0 0 780 200"
         label="A script run. An input arrives, a fresh Web Worker is created and runs the code. If it returns within 1.5 seconds the result is emitted; if not, the worker is terminated and the card explains why. Newer input cancels a run that's still going."
       >
-        <Box x={10} y={70} w={130} h={56} title="input arrives" tone="sky" />
-        <Box x={190} y={70} w={150} h={56} title="new Worker" sub="isolated, no DOM" tone="amber" />
+        <Box x={10} y={70} w={130} h={56} title="input arrives" tone="lagoon" />
+        <Box
+          x={190}
+          y={70}
+          w={150}
+          h={56}
+          title="new Worker"
+          sub="isolated, no DOM"
+          tone="saffron"
+        />
         <Box
           x={400}
           y={20}
@@ -354,7 +362,7 @@ export function Scripts() {
           h={56}
           title="returns in time"
           sub="value is emitted"
-          tone="emerald"
+          tone="moss"
         />
         <Box
           x={400}
@@ -363,7 +371,7 @@ export function Scripts() {
           h={56}
           title="1.5 s passes"
           sub="worker terminated"
-          tone="rose"
+          tone="clay"
         />
         <Box
           x={620}
@@ -372,7 +380,7 @@ export function Scripts() {
           h={56}
           title="worker closed"
           sub="every run is fresh"
-          tone="slate"
+          tone="plain"
         />
         <Arrow d="M 140 98 H 188" flow />
         <Arrow d="M 340 90 C 370 70, 380 50, 398 48" flow delay={0.6} />
@@ -411,7 +419,7 @@ export function Saving() {
         viewBox="0 0 780 220"
         label="Saving. Edits are debounced for 400 milliseconds, validated data is written to localStorage, and the save is flushed immediately when the tab is hidden. A second open tab receives a storage event, validates the new diagram and adopts it."
       >
-        <Box x={10} y={30} w={140} h={56} title="you edit" tone="sky" />
+        <Box x={10} y={30} w={140} h={56} title="you edit" tone="lagoon" />
         <Box
           x={200}
           y={30}
@@ -419,26 +427,10 @@ export function Saving() {
           h={56}
           title="wait 400 ms"
           sub="flush if tab hides"
-          tone="slate"
+          tone="plain"
         />
-        <Box
-          x={410}
-          y={30}
-          w={160}
-          h={56}
-          title="localStorage"
-          sub="versioned JSON"
-          tone="indigo"
-        />
-        <Box
-          x={620}
-          y={130}
-          w={150}
-          h={56}
-          title="other tab"
-          sub="validates, adopts"
-          tone="emerald"
-        />
+        <Box x={410} y={30} w={160} h={56} title="localStorage" sub="versioned JSON" tone="ember" />
+        <Box x={620} y={130} w={150} h={56} title="other tab" sub="validates, adopts" tone="moss" />
         <Box
           x={410}
           y={130}
@@ -446,7 +438,7 @@ export function Saving() {
           h={56}
           title="storage event"
           sub="fired in other tabs"
-          tone="violet"
+          tone="plum"
         />
         <Arrow d="M 150 58 H 198" flow />
         <Arrow d="M 360 58 H 408" flow delay={0.6} />
@@ -494,7 +486,7 @@ export function Export() {
         viewBox="0 0 780 210"
         label="Exports. The document is turned into a standalone SVG string. That SVG is also drawn onto a canvas at twice the size to make a PNG. The document can be written as versioned JSON, which import reads back."
       >
-        <Box x={10} y={77} w={150} h={56} title="document" tone="indigo" />
+        <Box x={10} y={77} w={150} h={56} title="document" tone="ember" />
         <Box
           x={240}
           y={10}
@@ -502,7 +494,7 @@ export function Export() {
           h={56}
           title="SVG string"
           sub="framed to the content"
-          tone="sky"
+          tone="lagoon"
         />
         <Box
           x={240}
@@ -511,7 +503,7 @@ export function Export() {
           h={56}
           title="JSON"
           sub="same format as autosave"
-          tone="emerald"
+          tone="moss"
         />
         <Box
           x={520}
@@ -520,7 +512,7 @@ export function Export() {
           h={56}
           title="canvas at 2× → PNG"
           sub="scaled down only above 8192 px"
-          tone="violet"
+          tone="plum"
         />
         <Arrow d="M 160 95 C 200 80, 210 40, 238 38" flow />
         <Arrow d="M 160 115 C 200 130, 210 170, 238 172" flow delay={0.7} />
@@ -558,7 +550,7 @@ export function Quality() {
               w={112}
               h={56}
               title={stage}
-              tone={i === stages.length - 1 ? 'emerald' : 'slate'}
+              tone={i === stages.length - 1 ? 'moss' : 'plain'}
             />
             {i < stages.length - 1 && (
               <Arrow

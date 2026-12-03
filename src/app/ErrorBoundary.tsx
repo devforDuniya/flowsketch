@@ -28,12 +28,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <main
         role="alert"
-        className="flex h-full flex-col items-center justify-center gap-4 bg-slate-50 p-8 text-center text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+        className="flex h-full flex-col items-center justify-center gap-4 bg-ink-50 p-8 text-center text-ink-900 dark:bg-ink-950 dark:text-ink-100"
       >
         <h1 className="text-2xl font-semibold">
           {outdated ? 'FlowSketch was updated' : 'Something went wrong'}
         </h1>
-        <p className="max-w-md text-slate-600 dark:text-slate-300">
+        <p className="max-w-md text-ink-600 dark:text-ink-300">
           {outdated
             ? 'Part of the app couldn’t load because a newer version is available. Reload to get it.'
             : 'The page hit an unexpected error. Reloading usually fixes it.'}{' '}
@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         {outdated && import.meta.env.DEV && (
           // In development this comes from Vite's dependency cache, which a
           // reload can't fix: the running server keeps serving stale files.
-          <p className="max-w-md rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+          <p className="max-w-md rounded-xl bg-saffron-100 px-4 py-3 text-sm text-saffron-900 dark:bg-saffron-500/15 dark:text-saffron-200">
             Running locally? Stop the dev server (Ctrl+C) and start it again with{' '}
             <code className="font-mono font-semibold">npm run dev -- --force</code>, then reload.
           </p>
@@ -52,7 +52,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           onClick={() => {
             window.location.reload();
           }}
-          className="rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="rounded-xl bg-ember-600 px-5 py-2.5 font-semibold text-white hover:bg-ember-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-600"
         >
           Reload
         </button>

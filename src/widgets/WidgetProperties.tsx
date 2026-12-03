@@ -6,10 +6,10 @@ import { normalizeNumberConfig, numberConfigProblem, type NumberConfig } from '.
 import { checkEmbedUrl } from './urlPolicy';
 
 const label =
-  'mb-1.5 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400';
+  'mb-1.5 block text-xs font-semibold tracking-wide text-ink-500 uppercase dark:text-ink-400';
 const field =
-  'w-full rounded-lg border border-slate-900/10 bg-white/60 px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-slate-800/60';
-const hint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
+  'w-full rounded-lg border border-ink-900/10 bg-white/60 px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ember-600 dark:border-white/10 dark:bg-ink-800/60';
+const hint = 'mt-1.5 text-xs text-ink-500 dark:text-ink-400';
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -54,14 +54,14 @@ function CodeField({
         className={`${field} resize-y font-mono text-xs leading-relaxed`}
       />
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-500 dark:text-slate-400">{help}</p>
+        <p className="text-xs text-ink-500 dark:text-ink-400">{help}</p>
         <button
           type="button"
           disabled={!dirty}
           onClick={() => {
             onApply(draft);
           }}
-          className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 disabled:opacity-40"
+          className="shrink-0 rounded-lg bg-ember-600 px-3 py-1 text-xs font-semibold text-white hover:bg-ember-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600 disabled:opacity-40"
         >
           Apply
         </button>

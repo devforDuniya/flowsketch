@@ -1,3 +1,4 @@
+import { FLOW_COLOR, FLOW_GLOW } from '../model/palette';
 import { memo, useEffect, useState } from 'react';
 import { arcLengthTable, pointAtFraction } from '../geometry/arcLength';
 import { easeInOutCubic, prefersReducedMotion } from '../lib/animate';
@@ -47,8 +48,8 @@ export const DataPulses = memo(function DataPulses() {
         </filter>
         <radialGradient id="fs-pulse-core">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="55%" stopColor="#c7d2fe" />
-          <stop offset="100%" stopColor="#6366f1" />
+          <stop offset="55%" stopColor={FLOW_GLOW} />
+          <stop offset="100%" stopColor={FLOW_COLOR} />
         </radialGradient>
       </defs>
       {pulses.map((pulse) => {
@@ -71,7 +72,7 @@ export const DataPulses = memo(function DataPulses() {
                 cx={p.x}
                 cy={p.y}
                 r={5 - i * 1.2}
-                fill="#6366f1"
+                fill={FLOW_COLOR}
                 opacity={0.45 - i * 0.12}
               />
             ))}

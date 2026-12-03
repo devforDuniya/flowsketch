@@ -55,15 +55,15 @@ export function ScriptBody({ nodeId, code }: { nodeId: Id; code: string }) {
 
   const lines = code.split('\n');
   return (
-    <div className="flex h-full flex-col bg-slate-950 text-slate-100">
-      <pre className="m-0 flex-1 overflow-hidden px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-300">
+    <div className="flex h-full flex-col bg-ink-950 text-ink-100">
+      <pre className="m-0 flex-1 overflow-hidden px-3 py-2 font-mono text-[11px] leading-relaxed text-ink-300">
         {lines.slice(0, 8).join('\n')}
         {lines.length > 8 ? '\n…' : ''}
       </pre>
       <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2 text-xs">
-        <span className="text-slate-400">{busy ? 'computing' : 'returns'}</span>
+        <span className="text-ink-400">{busy ? 'computing' : 'returns'}</span>
         <span
-          className="truncate font-mono text-sm font-semibold text-indigo-300"
+          className="truncate font-mono text-sm font-semibold text-ember-300"
           data-testid="script-result"
         >
           {hasOutput ? previewValue(output, 40) : '—'}

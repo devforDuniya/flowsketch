@@ -102,7 +102,7 @@ export function ExportMenu() {
                 setOpen(false);
                 void exportDiagram(format);
               }}
-              className="rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10"
+              className="rounded-lg px-3 py-2 text-left text-sm text-ink-700 hover:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-ink-200 dark:hover:bg-white/10"
             >
               {label}
             </button>

@@ -8,6 +8,92 @@
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /*
+   * "Kiln & Lagoon": FlowSketch's own palette, chosen to step away from the
+   * indigo-violet-cyan look most generated apps share.
+   *   ink     warm graphite neutrals (paper in light mode, charcoal in dark)
+   *   ember   fired-clay vermilion: brand, actions, selection
+   *   lagoon  deep teal: data in motion (wires, pulses, live values)
+   *   saffron warm highlight
+   *   moss, plum  supporting earth tones for diagrams and node fills
+   * Contrast of the canvas-facing values is pinned by src/model/palette.test.ts.
+   */
+  --color-ink-50: #f8f5f0;
+  --color-ink-100: #efeae2;
+  --color-ink-200: #e0d9ce;
+  --color-ink-300: #c9c0b2;
+  --color-ink-400: #a39a8c;
+  --color-ink-500: #7d7468;
+  --color-ink-600: #5f574d;
+  --color-ink-700: #4a433b;
+  --color-ink-800: #312c27;
+  --color-ink-900: #221e1a;
+  --color-ink-950: #141210;
+
+  --color-ember-50: #fff3ed;
+  --color-ember-100: #ffe2d4;
+  --color-ember-200: #fec3a8;
+  --color-ember-300: #fb9a72;
+  --color-ember-400: #f4703f;
+  --color-ember-500: #e5521f;
+  --color-ember-600: #c93f13;
+  --color-ember-700: #a53212;
+  --color-ember-800: #842b15;
+  --color-ember-900: #6b2614;
+  --color-ember-950: #3b1007;
+
+  --color-lagoon-50: #ecfaf6;
+  --color-lagoon-100: #d0f3ea;
+  --color-lagoon-200: #a3e6d6;
+  --color-lagoon-300: #6bd1bd;
+  --color-lagoon-400: #36b5a0;
+  --color-lagoon-500: #1b9886;
+  --color-lagoon-600: #127a6d;
+  --color-lagoon-700: #136159;
+  --color-lagoon-800: #144e49;
+  --color-lagoon-900: #14413d;
+  --color-lagoon-950: #052624;
+
+  --color-saffron-50: #fff9e8;
+  --color-saffron-100: #fff0c2;
+  --color-saffron-200: #ffe08a;
+  --color-saffron-300: #ffcb4d;
+  --color-saffron-400: #fbb424;
+  --color-saffron-500: #ec990b;
+  --color-saffron-600: #cc7406;
+  --color-saffron-700: #a35209;
+  --color-saffron-800: #86410f;
+  --color-saffron-900: #723611;
+  --color-saffron-950: #421b04;
+
+  --color-moss-50: #f4f7ec;
+  --color-moss-100: #e6eed3;
+  --color-moss-200: #cfdeaa;
+  --color-moss-300: #b0c878;
+  --color-moss-400: #8fae4e;
+  --color-moss-500: #719233;
+  --color-moss-600: #587427;
+  --color-moss-700: #455a22;
+  --color-moss-800: #39491f;
+  --color-moss-900: #313e1e;
+  --color-moss-950: #18210c;
+
+  --color-plum-50: #fbf3f8;
+  --color-plum-100: #f6e6f1;
+  --color-plum-200: #edcde4;
+  --color-plum-300: #dfa6cd;
+  --color-plum-400: #c975ad;
+  --color-plum-500: #b0528f;
+  --color-plum-600: #933c73;
+  --color-plum-700: #79305e;
+  --color-plum-800: #652a4f;
+  --color-plum-900: #562744;
+  --color-plum-950: #351126;
+}
+
+::selection {
+  background: rgb(251 154 114 / 0.45);
 }
 
 :root {
@@ -100,13 +186,13 @@ body,
 @keyframes fs-widget-received {
   0% {
     box-shadow:
-      inset 0 0 0 3px rgb(99 102 241 / 0.9),
-      0 0 28px 4px rgb(99 102 241 / 0.45);
+      inset 0 0 0 3px rgb(27 152 134 / 0.9),
+      0 0 28px 4px rgb(27 152 134 / 0.45);
   }
   100% {
     box-shadow:
-      inset 0 0 0 3px rgb(99 102 241 / 0),
-      0 0 28px 4px rgb(99 102 241 / 0);
+      inset 0 0 0 3px rgb(27 152 134 / 0),
+      0 0 28px 4px rgb(27 152 134 / 0);
   }
 }
 
@@ -116,7 +202,7 @@ body,
   inset: 0 0 auto 0;
   z-index: 10;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #6366f1, #ec4899, transparent);
+  background: linear-gradient(90deg, transparent, #1b9886, #fbb424, transparent);
   background-size: 200% 100%;
   animation: fs-shimmer 900ms linear infinite;
 }
@@ -130,16 +216,16 @@ body,
 }
 
 .fs-live-dot {
-  box-shadow: 0 0 0 0 rgb(16 185 129 / 0.6);
+  box-shadow: 0 0 0 0 rgb(27 152 134 / 0.6);
   animation: fs-live 2s ease-out infinite;
 }
 @keyframes fs-live {
   0% {
-    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55);
+    box-shadow: 0 0 0 0 rgb(27 152 134 / 0.55);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 6px rgb(16 185 129 / 0);
+    box-shadow: 0 0 0 6px rgb(27 152 134 / 0);
   }
 }
 
@@ -156,17 +242,17 @@ body,
 
 /* Guide code snippets */
 .tok-comment {
-  color: #94a3b8;
+  color: #a39a8c;
   font-style: italic;
 }
 .tok-string {
-  color: #6ee7b7;
+  color: #6bd1bd;
 }
 .tok-keyword {
-  color: #c4b5fd;
+  color: #ffcb4d;
 }
 .tok-number {
-  color: #fca5a5;
+  color: #fb9a72;
 }
 
 /* Long-form text in the architecture guide. */
@@ -195,13 +281,13 @@ body,
 .guide-prose :where(p, li) code,
 .guide-prose kbd {
   border-radius: 0.375rem;
-  background: rgb(99 102 241 / 0.1);
+  background: rgb(229 82 31 / 0.1);
   padding: 0.1rem 0.35rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
 }
 .guide-prose kbd {
-  border: 1px solid rgb(100 116 139 / 0.35);
+  border: 1px solid rgb(125 116 104 / 0.35);
   border-bottom-width: 2px;
   background: transparent;
 }

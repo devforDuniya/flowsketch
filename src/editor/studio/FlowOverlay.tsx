@@ -3,7 +3,7 @@ import { arcLengthTable, pointAtFraction } from '../../geometry/arcLength';
 import { curveToPath } from '../../geometry/bezier';
 import { easeOutCubic, prefersReducedMotion } from '../../lib/animate';
 import { edgeGeometry } from '../../model/doc';
-import { SELECTION_COLOR } from '../../model/palette';
+import { FLOW_COLOR, FLOW_GLOW } from '../../model/palette';
 import { useDocumentStore } from '../../store/documentStore';
 import type { FlowSchedule } from './flowSchedule';
 import { PLAYBACK_FADE_MS, playbackStore, usePlaybackStore } from './playbackStore';
@@ -65,8 +65,8 @@ function FlowFrames({ schedule, startedAt }: { schedule: FlowSchedule; startedAt
         </filter>
         <radialGradient id={particleId}>
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="45%" stopColor="#c7d2fe" />
-          <stop offset="100%" stopColor={SELECTION_COLOR} />
+          <stop offset="45%" stopColor={FLOW_GLOW} />
+          <stop offset="100%" stopColor={FLOW_COLOR} />
         </radialGradient>
       </defs>
 
@@ -84,7 +84,7 @@ function FlowFrames({ schedule, startedAt }: { schedule: FlowSchedule; startedAt
               width={node.width + 12}
               height={node.height + 12}
               rx={16}
-              fill={SELECTION_COLOR}
+              fill={FLOW_COLOR}
               opacity={0.16}
             />
             {pulse < 1 && (
@@ -95,7 +95,7 @@ function FlowFrames({ schedule, startedAt }: { schedule: FlowSchedule; startedAt
                 height={node.height + grow * 2}
                 rx={16 + grow / 2}
                 fill="none"
-                stroke={SELECTION_COLOR}
+                stroke={FLOW_COLOR}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
                 opacity={0.8 * (1 - pulse)}
@@ -122,7 +122,7 @@ function FlowFrames({ schedule, startedAt }: { schedule: FlowSchedule; startedAt
               strokeDasharray="1 1"
               strokeDashoffset={1 - progress}
               fill="none"
-              stroke={SELECTION_COLOR}
+              stroke={FLOW_COLOR}
               strokeWidth={3}
               strokeLinecap="round"
               opacity={0.85}
@@ -137,7 +137,7 @@ function FlowFrames({ schedule, startedAt }: { schedule: FlowSchedule; startedAt
                       cx={p.x}
                       cy={p.y}
                       r={5 - i}
-                      fill={SELECTION_COLOR}
+                      fill={FLOW_COLOR}
                       opacity={0.5 - i * 0.11}
                     />
                   );

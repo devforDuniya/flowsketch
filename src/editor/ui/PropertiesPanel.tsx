@@ -34,7 +34,7 @@ function ShapePreview({ shape }: { shape: Shape }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="min-w-0 border-0 p-0">
-      <legend className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+      <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase dark:text-ink-400">
         {title}
       </legend>
       {children}
@@ -70,7 +70,7 @@ function RadioTile({
       <span className="sr-only">{label}</span>
       <span
         aria-hidden="true"
-        className="grid h-9 place-items-center rounded-lg border border-slate-900/10 text-slate-700 transition-colors peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 peer-checked:text-indigo-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-indigo-600 hover:bg-slate-900/5 dark:border-white/10 dark:text-slate-200 dark:peer-checked:text-indigo-200 dark:hover:bg-white/10"
+        className="grid h-9 place-items-center rounded-lg border border-ink-900/10 text-ink-700 transition-colors peer-checked:border-ember-500 peer-checked:bg-ember-500/10 peer-checked:text-ember-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ember-600 hover:bg-ink-900/5 dark:border-white/10 dark:text-ink-200 dark:peer-checked:text-ember-200 dark:hover:bg-white/10"
       >
         {children}
       </span>
@@ -103,7 +103,7 @@ function SizeField({
   };
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="w-4 text-xs text-slate-500 dark:text-slate-400">
+      <label htmlFor={id} className="w-4 text-xs text-ink-500 dark:text-ink-400">
         {label.charAt(0)}
         <span className="sr-only">{label.slice(1)}</span>
       </label>
@@ -124,7 +124,7 @@ function SizeField({
           if (event.key === 'Enter') commit();
           if (event.key === 'Escape') setDraft(null);
         }}
-        className="w-full min-w-0 rounded-lg border border-slate-900/10 bg-white/60 px-2 py-1.5 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-slate-800/60"
+        className="w-full min-w-0 rounded-lg border border-ink-900/10 bg-white/60 px-2 py-1.5 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-ember-600 dark:border-white/10 dark:bg-ink-800/60"
       />
     </div>
   );
@@ -143,7 +143,7 @@ function LabelField({ nodeId, label }: { nodeId: string; label: string }) {
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400"
+        className="mb-2 block text-xs font-semibold tracking-wide text-ink-500 uppercase dark:text-ink-400"
       >
         Label
       </label>
@@ -159,7 +159,7 @@ function LabelField({ nodeId, label }: { nodeId: string; label: string }) {
           if (event.key === 'Enter') commit();
           if (event.key === 'Escape') setDraft(null);
         }}
-        className="w-full rounded-lg border border-slate-900/10 bg-white/60 px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-slate-800/60"
+        className="w-full rounded-lg border border-ink-900/10 bg-white/60 px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ember-600 dark:border-white/10 dark:bg-ink-800/60"
       />
     </div>
   );
@@ -168,7 +168,7 @@ function LabelField({ nodeId, label }: { nodeId: string; label: string }) {
 // Colour is passed separately: two text-* utilities on one element resolve by
 // stylesheet order, not class order, so "add a red class" doesn't override.
 const actionButton = (color: string) =>
-  `flex-1 rounded-lg border border-slate-900/10 px-3 py-1.5 text-sm font-medium hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:border-white/10 dark:hover:bg-white/10 ${color}`;
+  `flex-1 rounded-lg border border-ink-900/10 px-3 py-1.5 text-sm font-medium hover:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember-600 dark:border-white/10 dark:hover:bg-white/10 ${color}`;
 
 /**
  * Edits the current selection. Every control writes through the document
@@ -205,7 +205,7 @@ export function PropertiesPanel() {
   return (
     <aside
       aria-label="Properties"
-      className={`pointer-events-auto absolute inset-x-4 bottom-4 max-h-[45vh] overflow-y-auto rounded-2xl p-4 text-slate-900 sm:inset-x-auto sm:top-20 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-15rem)] ${widget ? 'sm:w-80' : 'sm:w-64'} dark:text-slate-100 ${GLASS_SURFACE}`}
+      className={`pointer-events-auto absolute inset-x-4 bottom-4 max-h-[45vh] overflow-y-auto rounded-2xl p-4 text-ink-900 sm:inset-x-auto sm:top-20 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-15rem)] ${widget ? 'sm:w-80' : 'sm:w-64'} dark:text-ink-100 ${GLASS_SURFACE}`}
     >
       <h2 className="mb-4 text-sm font-semibold">{heading}</h2>
       <div className="flex flex-col gap-5">
@@ -294,7 +294,7 @@ export function PropertiesPanel() {
           {edgeIds.length > 0 && (
             <button
               type="button"
-              className={actionButton('text-slate-700 dark:text-slate-200')}
+              className={actionButton('text-ink-700 dark:text-ink-200')}
               onClick={() => {
                 documentStore.getState().reverseEdges(edgeIds);
               }}

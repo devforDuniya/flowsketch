@@ -7,7 +7,7 @@ export function BigPicture() {
     {
       y: 34,
       label: 'Views (React)',
-      tone: 'sky' as const,
+      tone: 'lagoon' as const,
       items: [
         ['Landing page', 'framer-motion'],
         ['Editor canvas', 'SVG'],
@@ -18,7 +18,7 @@ export function BigPicture() {
     {
       y: 144,
       label: 'State (Zustand stores)',
-      tone: 'indigo' as const,
+      tone: 'ember' as const,
       items: [
         ['Document', 'undoable'],
         ['Viewport', 'pan & zoom'],
@@ -29,7 +29,7 @@ export function BigPicture() {
     {
       y: 254,
       label: 'Pure logic (no React)',
-      tone: 'emerald' as const,
+      tone: 'moss' as const,
       items: [
         ['Geometry', 'zoom, Bézier, bounds'],
         ['Layout', 'layered graph'],
@@ -40,7 +40,7 @@ export function BigPicture() {
     {
       y: 364,
       label: 'Browser platform',
-      tone: 'slate' as const,
+      tone: 'plain' as const,
       items: [
         ['SVG & Canvas', 'rendering'],
         ['localStorage', 'saving'],
@@ -127,7 +127,7 @@ export function Coordinates() {
           width={320}
           height={240}
           rx={16}
-          className="fill-slate-50 stroke-slate-300 dark:fill-slate-900 dark:stroke-slate-600"
+          className="fill-ink-50 stroke-ink-300 dark:fill-ink-900 dark:stroke-ink-600"
           strokeWidth={1.5}
         />
         {Array.from({ length: 8 }, (_, i) => (
@@ -137,11 +137,11 @@ export function Coordinates() {
             y1={34}
             x2={20 + (i + 1) * 40}
             y2={274}
-            className="stroke-slate-200 dark:stroke-slate-800"
+            className="stroke-ink-200 dark:stroke-ink-800"
           />
         ))}
-        <Box x={60} y={80} w={90} h={40} title="Start" tone="sky" />
-        <Box x={200} y={170} w={90} h={40} title="Ship" tone="emerald" />
+        <Box x={60} y={80} w={90} h={40} title="Start" tone="lagoon" />
+        <Box x={200} y={170} w={90} h={40} title="Ship" tone="moss" />
         <rect
           x={170}
           y={150}
@@ -151,7 +151,7 @@ export function Coordinates() {
           fill="none"
           strokeDasharray="6 5"
           strokeWidth={2}
-          className="stroke-indigo-500"
+          className="stroke-ember-500"
         />
         <Arrow
           d="M 330 200 C 380 200, 390 140, 440 140"
@@ -168,10 +168,10 @@ export function Coordinates() {
           width={310}
           height={210}
           rx={16}
-          className="fill-white stroke-indigo-400 dark:fill-slate-950 dark:stroke-indigo-400/70"
+          className="fill-white stroke-ember-400 dark:fill-ink-950 dark:stroke-ember-400/70"
           strokeWidth={2}
         />
-        <Box x={540} y={110} w={180} h={80} title="Ship" sub="same node, zoom × 2" tone="emerald" />
+        <Box x={540} y={110} w={180} h={80} title="Ship" sub="same node, zoom × 2" tone="moss" />
       </Diagram>
       <Code title="geometry/zoom.ts: keep the point under the cursor fixed while zooming">{`
 // The world point under the cursor (anchor) before zooming:
@@ -212,16 +212,16 @@ interface DiagramDoc {
         label="Structural sharing. Before a move, document version 1 points to nodes A, B and C. After moving B, document version 2 points to A and C (the very same objects) and to a new B. Only the changed node is new."
         caption="Moving B creates a new B, a new nodes map and a new document. A and C are shared, untouched."
       >
-        <Box x={110} y={20} w={170} h={46} title="document v1" tone="slate" />
-        <Box x={500} y={20} w={170} h={46} title="document v2" sub="after moving B" tone="indigo" />
-        <Box x={110} y={110} w={170} h={46} title="nodes v1" tone="slate" />
-        <Box x={500} y={110} w={170} h={46} title="nodes v2" tone="indigo" />
+        <Box x={110} y={20} w={170} h={46} title="document v1" tone="plain" />
+        <Box x={500} y={20} w={170} h={46} title="document v2" sub="after moving B" tone="ember" />
+        <Box x={110} y={110} w={170} h={46} title="nodes v1" tone="plain" />
+        <Box x={500} y={110} w={170} h={46} title="nodes v2" tone="ember" />
         <Arrow d="M 195 66 V 108" />
         <Arrow d="M 585 66 V 108" />
-        <Box x={60} y={230} w={110} h={46} title="A" tone="emerald" />
-        <Box x={235} y={230} w={110} h={46} title="B" tone="slate" />
-        <Box x={435} y={230} w={110} h={46} title="B′" sub="new object" tone="amber" />
-        <Box x={610} y={230} w={110} h={46} title="C" tone="emerald" />
+        <Box x={60} y={230} w={110} h={46} title="A" tone="moss" />
+        <Box x={235} y={230} w={110} h={46} title="B" tone="plain" />
+        <Box x={435} y={230} w={110} h={46} title="B′" sub="new object" tone="saffron" />
+        <Box x={610} y={230} w={110} h={46} title="C" tone="moss" />
         <Arrow d="M 160 156 C 140 190, 120 200, 115 228" />
         <Arrow d="M 195 156 V 228" />
         <Arrow d="M 240 156 C 400 200, 600 190, 655 228" />
@@ -271,7 +271,7 @@ export function Undo() {
           width={580}
           height={44}
           rx={22}
-          className="fill-indigo-50 stroke-indigo-300 dark:fill-indigo-500/10 dark:stroke-indigo-500/50"
+          className="fill-ember-50 stroke-ember-300 dark:fill-ember-500/10 dark:stroke-ember-500/50"
           strokeWidth={1.5}
         />
         {ticks.map((i) => (
@@ -280,7 +280,7 @@ export function Undo() {
             cx={50 + i * 38}
             cy={70}
             r={6}
-            className="fill-indigo-400 dark:fill-indigo-400/80"
+            className="fill-ember-400 dark:fill-ember-400/80"
           />
         ))}
         <Note x={310} y={110}>
@@ -294,7 +294,7 @@ export function Undo() {
           h={50}
           title="1 history entry"
           sub="patches + inversePatches (net change only)"
-          tone="amber"
+          tone="saffron"
         />
         <Box
           x={20}
@@ -303,7 +303,7 @@ export function Undo() {
           h={50}
           title="Ctrl/⌘ + Z"
           sub="apply inversePatches"
-          tone="slate"
+          tone="plain"
         />
         <Arrow d="M 428 195 H 272" flow delay={1.2} />
       </Diagram>
@@ -356,7 +356,7 @@ export function Performance() {
               w={90}
               h={44}
               title={active ? 'dragging' : `node ${i + 1}`}
-              tone={active ? 'amber' : 'slate'}
+              tone={active ? 'saffron' : 'plain'}
             />
           );
         })}
@@ -403,17 +403,17 @@ export function Curves() {
         viewBox="0 0 780 260"
         label="Anatomy of an edge. A curve leaves the right port of node A, with a dashed handle pointing right to control point c1, and arrives at the left port of node B, with a dashed handle pointing left from control point c2. The handle length is half the distance between the ports, clamped between 40 and 160 pixels."
       >
-        <Box x={40} y={80} w={150} h={70} title="A" tone="sky" />
-        <Box x={590} y={130} w={150} h={70} title="B" tone="emerald" />
-        <circle cx={190} cy={115} r={6} className="fill-white stroke-indigo-500" strokeWidth={2} />
-        <circle cx={590} cy={165} r={6} className="fill-white stroke-indigo-500" strokeWidth={2} />
+        <Box x={40} y={80} w={150} h={70} title="A" tone="lagoon" />
+        <Box x={590} y={130} w={150} h={70} title="B" tone="moss" />
+        <circle cx={190} cy={115} r={6} className="fill-white stroke-ember-500" strokeWidth={2} />
+        <circle cx={590} cy={165} r={6} className="fill-white stroke-ember-500" strokeWidth={2} />
         <line
           x1={190}
           y1={115}
           x2={330}
           y2={115}
           strokeDasharray="5 5"
-          className="stroke-indigo-300"
+          className="stroke-ember-300"
           strokeWidth={1.5}
         />
         <line
@@ -422,11 +422,11 @@ export function Curves() {
           x2={450}
           y2={165}
           strokeDasharray="5 5"
-          className="stroke-indigo-300"
+          className="stroke-ember-300"
           strokeWidth={1.5}
         />
-        <circle cx={330} cy={115} r={5} className="fill-indigo-500" />
-        <circle cx={450} cy={165} r={5} className="fill-indigo-500" />
+        <circle cx={330} cy={115} r={5} className="fill-ember-500" />
+        <circle cx={450} cy={165} r={5} className="fill-ember-500" />
         <Arrow d="M 190 115 C 330 115, 450 165, 588 165" flow />
         <Note x={330} y={96}>
           c1 = start + direction × offset

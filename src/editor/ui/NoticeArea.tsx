@@ -29,7 +29,7 @@ export function NoticeArea() {
       <div
         role={isError ? 'alert' : 'status'}
         className={`pointer-events-auto flex max-w-lg items-start gap-3 rounded-xl px-4 py-3 text-sm ${GLASS_SURFACE} ${
-          isError ? 'text-red-800 dark:text-red-200' : 'text-slate-800 dark:text-slate-100'
+          isError ? 'text-red-800 dark:text-red-200' : 'text-ink-800 dark:text-ink-100'
         }`}
       >
         <p className="whitespace-pre-line">{notice.message}</p>
@@ -39,7 +39,7 @@ export function NoticeArea() {
           onClick={() => {
             uiStore.getState().setNotice(null);
           }}
-          className="-my-1 rounded-md px-1.5 py-1 text-slate-500 hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:hover:bg-white/10"
+          className="-my-1 rounded-md px-1.5 py-1 text-ink-500 hover:bg-ink-900/5 focus-visible:outline-2 focus-visible:outline-ember-600 dark:hover:bg-white/10"
         >
           ✕
         </button>

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { NODE_TEXT_COLOR, PALETTE, SELECTION_COLOR } from '../model/palette';
+import { EDGE_COLOR, FLOW_COLOR, FLOW_GLOW, NODE_TEXT_COLOR, PALETTE } from '../model/palette';
 import { shapeGeometry } from '../model/shapeGeometry';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { EDGE_STAGGER, HERO_NARROW, HERO_WIDE, NODE_STAGGER } from './heroGraph';
@@ -36,12 +36,12 @@ export function HeroDiagram() {
           markerUnits="strokeWidth"
           orient="auto-start-reverse"
         >
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={EDGE_COLOR} />
         </marker>
         <radialGradient id="hero-particle">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="50%" stopColor="#c7d2fe" />
-          <stop offset="100%" stopColor={SELECTION_COLOR} />
+          <stop offset="50%" stopColor={FLOW_GLOW} />
+          <stop offset="100%" stopColor={FLOW_COLOR} />
         </radialGradient>
         <filter id="hero-glow" x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="3" result="blur" />
@@ -59,7 +59,7 @@ export function HeroDiagram() {
             <motion.path
               d={edge.d}
               fill="none"
-              stroke="#64748b"
+              stroke={EDGE_COLOR}
               strokeWidth={1.75}
               markerEnd="url(#hero-arrow)"
               initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}

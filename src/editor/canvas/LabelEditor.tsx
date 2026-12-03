@@ -53,7 +53,7 @@ function LabelInput({ id }: { id: Id }) {
       onBlur={() => {
         finish(true);
       }}
-      className="absolute rounded-md bg-white/90 px-2 text-center outline-2 outline-indigo-600"
+      className="absolute rounded-md bg-white/90 px-2 text-center outline-2 outline-ember-600"
       style={{
         left: topLeft.x,
         top: topLeft.y,

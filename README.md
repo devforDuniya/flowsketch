@@ -79,6 +79,7 @@ FlowSketch is a browser-based diagram editor built from scratch on SVG, with a C
 - Keyboard-reachable nodes, screen-reader announcements and visible focus states.
 - A Canvas minimap that redraws only when something changes and stays sharp on HiDPI screens.
 - 300 nodes drag and pan at **60 fps** (measured; see [Performance](#rendering-and-performance)).
+- Its own palette, **Kiln & Lagoon**, instead of the usual indigo-and-violet: warm paper and charcoal grounds, **Ember** (fired-clay vermilion) for actions and selection, **Lagoon** (deep teal) for anything carrying data, plus Saffron, Moss and Plum. Tokens live in [`src/index.css`](src/index.css), and [`palette.test.ts`](src/model/palette.test.ts) checks WCAG contrast for every node colour on both themes.
 
 ## Keyboard shortcuts
 

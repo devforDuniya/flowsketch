@@ -22,7 +22,7 @@ export function ClearCanvasDialog() {
       title="Clear the canvas?"
       widthClass="w-[min(26rem,calc(100%-2rem))]"
     >
-      <p className="text-sm text-slate-600 dark:text-slate-300">
+      <p className="text-sm text-ink-600 dark:text-ink-300">
         This removes {plural(nodeCount, 'node')} and {plural(edgeCount, 'connection')}. You can undo
         it with {modKeyLabel()}+Z.
       </p>

@@ -31,10 +31,10 @@ export const DotGrid = memo(function DotGrid() {
           patternUnits="userSpaceOnUse"
         >
           {/* A dot at the tile's corner; the four tiles meeting there each draw a quarter. */}
-          <circle cx={0} cy={0} r={radius} className="fill-slate-300 dark:fill-slate-700" />
-          <circle cx={gap} cy={0} r={radius} className="fill-slate-300 dark:fill-slate-700" />
-          <circle cx={0} cy={gap} r={radius} className="fill-slate-300 dark:fill-slate-700" />
-          <circle cx={gap} cy={gap} r={radius} className="fill-slate-300 dark:fill-slate-700" />
+          <circle cx={0} cy={0} r={radius} className="fill-ink-300 dark:fill-ink-700" />
+          <circle cx={gap} cy={0} r={radius} className="fill-ink-300 dark:fill-ink-700" />
+          <circle cx={0} cy={gap} r={radius} className="fill-ink-300 dark:fill-ink-700" />
+          <circle cx={gap} cy={gap} r={radius} className="fill-ink-300 dark:fill-ink-700" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${patternId})`} pointerEvents="none" />

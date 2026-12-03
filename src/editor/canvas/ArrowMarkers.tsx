@@ -1,16 +1,17 @@
-import { SELECTION_COLOR } from '../../model/palette';
+import { EDGE_COLOR, FLOW_COLOR, SELECTION_COLOR } from '../../model/palette';
 
-export const EDGE_COLOR = '#64748b';
+export { EDGE_COLOR };
 export const EDGE_SELECTED_COLOR = SELECTION_COLOR;
 export const ARROW_MARKER_ID = 'fs-arrow';
 export const ARROW_MARKER_SELECTED_ID = 'fs-arrow-selected';
+export const ARROW_MARKER_FLOW_ID = 'fs-arrow-flow';
 
 /**
  * Arrowheads for edge ends. markerUnits="strokeWidth" scales the arrow with
  * the line; refX puts the tip exactly at the path's end point, so the arrow
  * touches the target port without overlapping the node.
  *
- * Two markers because a marker can't reliably inherit the stroke colour of
+ * Separate markers because a marker can't reliably inherit the stroke colour of
  * the path using it (`context-stroke` support is still patchy).
  */
 export function ArrowMarkers() {
@@ -19,6 +20,7 @@ export function ArrowMarkers() {
       {[
         [ARROW_MARKER_ID, EDGE_COLOR],
         [ARROW_MARKER_SELECTED_ID, EDGE_SELECTED_COLOR],
+        [ARROW_MARKER_FLOW_ID, FLOW_COLOR],
       ].map(([id, color]) => (
         <marker
           key={id}

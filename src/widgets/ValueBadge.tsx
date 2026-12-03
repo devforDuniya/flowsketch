@@ -1,3 +1,4 @@
+import { FLOW_COLOR } from '../model/palette';
 import { previewValue, type WidgetValue } from './protocol';
 
 /** A small pill with a value, drawn in SVG (scales with the canvas). Width is estimated from the text. */
@@ -23,8 +24,8 @@ export function ValueBadge({
         width={width}
         height={22}
         rx={11}
-        fill={emphasis ? '#6366f1' : 'white'}
-        stroke="#6366f1"
+        fill={emphasis ? FLOW_COLOR : 'white'}
+        stroke={FLOW_COLOR}
         strokeWidth={1.25}
         filter={emphasis ? 'url(#fs-pulse-glow)' : undefined}
       />
@@ -36,7 +37,7 @@ export function ValueBadge({
         fontSize={11}
         fontWeight={600}
         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-        fill={emphasis ? 'white' : '#4338ca'}
+        fill={emphasis ? 'white' : '#136159'}
       >
         {text}
       </text>

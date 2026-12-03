@@ -82,15 +82,15 @@ export const SDK = `(() => {
 })();`;
 
 const BASE_CSS = `
-:root { color-scheme: light; --bg: #ffffff; --fg: #0f172a; --muted: #64748b; --line: #e2e8f0; --accent: #6366f1;
-  --accent-soft: #eef2ff; --key: #f1f5f9; font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-:root[data-theme='dark'] { color-scheme: dark; --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --line: #1e293b;
-  --accent: #818cf8; --accent-soft: #1e1b4b; --key: #172033; }
+:root { color-scheme: light; --bg: #fffdf9; --fg: #1c1916; --muted: #7d7468; --line: #e0d9ce; --accent: #c93f13;
+  --accent-soft: #fff3ed; --key: #efeae2; --flow: #1b9886; font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+:root[data-theme='dark'] { color-scheme: dark; --bg: #1a1714; --fg: #efeae2; --muted: #a39a8c; --line: #312c27;
+  --accent: #f4703f; --accent-soft: #3b1007; --key: #2a2521; --flow: #36b5a0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
 body { padding: 12px; overflow: auto; }
 body.fs-received { animation: fs-received 0.8s ease-out; }
-@keyframes fs-received { 0% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 24px rgb(99 102 241 / 0.25); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
+@keyframes fs-received { 0% { box-shadow: inset 0 0 0 2px var(--flow), inset 0 0 24px rgb(27 152 134 / 0.25); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 button, input, textarea, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); font-size: 12px; }
 .waiting { color: var(--muted); display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; }
@@ -151,7 +151,7 @@ output { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.0
 button { border: 0; border-radius: 10px; padding: 0; min-height: 0; background: var(--key); cursor: pointer; font-weight: 500; transition: transform .06s, filter .15s; }
 button:hover { filter: brightness(0.96); } button:active { transform: scale(0.95); }
 button.op { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-button.eq { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; font-weight: 700; }
+button.eq { background: linear-gradient(135deg, #e5521f, #a53212); color: white; font-weight: 700; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }`,
     body: `<div class="screen"><div class="expr" id="expr"></div><output id="out" aria-live="polite">0</output></div>
 <div class="keys">${keys
@@ -202,7 +202,7 @@ function numberInput(spec: WidgetSpec): string {
     title: 'Number',
     csp: STRICT_CSP,
     css: `
-.big { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; background: linear-gradient(135deg, #6366f1, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.big { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; background: linear-gradient(135deg, #c93f13, #933c73); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 input[type=range] { flex: 1; accent-color: var(--accent); }
 input[type=number] { width: 84px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }`,
@@ -251,15 +251,15 @@ function display(spec: WidgetSpec): string {
     css: `
 #view { height: 100%; }
 .number { height: 100%; display: grid; place-content: center; text-align: center; }
-.number strong { font-size: 44px; letter-spacing: -0.03em; background: linear-gradient(135deg, #6366f1, #06b6d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.number strong { font-size: 44px; letter-spacing: -0.03em; background: linear-gradient(135deg, #127a6d, #1b9886); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .md h1, .md h2, .md h3 { margin: 0.4em 0 0.3em; line-height: 1.2; } .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3 { font-size: 15px; }
 .md p { margin: 0.4em 0; } .md ul, .md ol { margin: 0.4em 0; padding-left: 1.3em; }
 .md code { background: var(--accent-soft); border-radius: 4px; padding: 0 4px; font-size: 12px; }
 .md pre { background: var(--key); padding: 8px; border-radius: 8px; overflow: auto; } .md pre code { background: none; padding: 0; }
 .md a { color: var(--accent); }
 pre.json { margin: 0; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
-.j-key { color: #7c3aed; } .j-string { color: #059669; } .j-number { color: #2563eb; } .j-boolean, .j-null { color: #db2777; }
-:root[data-theme='dark'] .j-key { color: #c4b5fd; } :root[data-theme='dark'] .j-string { color: #6ee7b7; } :root[data-theme='dark'] .j-number { color: #93c5fd; }
+.j-key { color: #933c73; } .j-string { color: #127a6d; } .j-number { color: #c93f13; } .j-boolean, .j-null { color: #a35209; }
+:root[data-theme='dark'] .j-key { color: #dfa6cd; } :root[data-theme='dark'] .j-string { color: #6bd1bd; } :root[data-theme='dark'] .j-number { color: #fb9a72; }
 .plain { white-space: pre-wrap; word-break: break-word; }
 iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; background: white; }
 .fade { animation: fade .35s ease-out; } @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }`,
@@ -317,8 +317,8 @@ svg { flex: 1; width: 100%; overflow: visible; }
 .axis { stroke: var(--line); }`,
     body: `<div class="top"><span class="muted" id="range">Waiting for numbers</span><span class="last" id="last"></span></div>
 <svg id="chart" viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Chart of incoming values">
-<defs><linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
-<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="stroke" x1="0" x2="1"><stop offset="0" stop-color="#1b9886"/><stop offset="1" stop-color="#e5521f"/></linearGradient>
+<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b9886" stop-opacity=".35"/><stop offset="1" stop-color="#1b9886" stop-opacity="0"/></linearGradient></defs>
 <line class="axis" x1="0" y1="139" x2="300" y2="139"/><path class="area" id="area"/><path class="line" id="line"/><circle class="halo" id="halo" r="4"/><circle class="dot" id="dot" r="3.5"/></svg>`,
     script: `
 const MAX = 40;
@@ -350,7 +350,7 @@ function customApp(spec: WidgetSpec): string {
   return documentFor({
     title: 'Custom app',
     csp: CUSTOM_CSP,
-    css: `button { border: 0; border-radius: 10px; padding: 8px 14px; background: linear-gradient(135deg, #6366f1, #a855f7); color: white; font-weight: 600; cursor: pointer; }`,
+    css: `button { border: 0; border-radius: 10px; padding: 8px 14px; background: linear-gradient(135deg, #e5521f, #a53212); color: white; font-weight: 600; cursor: pointer; }`,
     body: spec.html ?? '',
   });
 }

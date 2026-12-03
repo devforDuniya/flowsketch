@@ -9,7 +9,9 @@ import { widgetRuntime } from '../../widgets/instance';
 import { useRuntime } from '../../widgets/runtime';
 import { ValueBadge } from '../../widgets/ValueBadge';
 import { isDataWire } from '../../widgets/wires';
+import { FLOW_COLOR } from '../../model/palette';
 import {
+  ARROW_MARKER_FLOW_ID,
   ARROW_MARKER_ID,
   ARROW_MARKER_SELECTED_ID,
   EDGE_COLOR,
@@ -58,9 +60,9 @@ export const EdgeView = memo(function EdgeView({ id }: { id: Id }) {
       <path
         d={d}
         fill="none"
-        stroke={selected || dataWire ? EDGE_SELECTED_COLOR : EDGE_COLOR}
+        stroke={selected ? EDGE_SELECTED_COLOR : dataWire ? FLOW_COLOR : EDGE_COLOR}
         strokeWidth={selected ? 2.5 : dataWire ? 2.25 : 1.75}
-        markerEnd={`url(#${selected ? ARROW_MARKER_SELECTED_ID : ARROW_MARKER_ID})`}
+        markerEnd={`url(#${selected ? ARROW_MARKER_SELECTED_ID : dataWire ? ARROW_MARKER_FLOW_ID : ARROW_MARKER_ID})`}
         pointerEvents="none"
         // Entrance: pathLength=1 lets the dash animation draw the line from 0 to 1.
         pathLength={enterDelay === undefined ? undefined : 1}
