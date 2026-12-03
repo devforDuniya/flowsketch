@@ -37,3 +37,6 @@ playwright/.cache
 
 # Vercel
 .vercel
+
+# Launch-video skill output (frames, recordings, renders)
+brag-output/
