@@ -6,6 +6,7 @@ import { NotFoundPage } from './NotFoundPage';
 // Each route is its own chunk: visitors to the landing page don't download the editor.
 const LandingPage = lazy(() => import('../landing/LandingPage'));
 const EditorPage = lazy(() => import('../editor/EditorPage'));
+const GuidePage = lazy(() => import('../guide/GuidePage'));
 
 export function AppRoutes() {
   return (
@@ -14,6 +15,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/editor" element={<EditorPage />} />
+          <Route path="/architecture" element={<GuidePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
