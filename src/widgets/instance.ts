@@ -1,9 +1,13 @@
 import { documentStore } from '../store/documentStore';
 import { createWidgetRuntime } from './runtime';
 import { createWorkerRunner } from './scriptRunner';
+import { createFlowTimeline } from './timeline';
 
 /** The app's widget runtime, reading the live document. */
 export const widgetRuntime = createWidgetRuntime({ getDoc: () => documentStore.getState().doc });
+
+/** Scrub, step and replay through every value the runtime has sent. */
+export const flowTimeline = createFlowTimeline(widgetRuntime);
 
 /** Runs Script widgets in time-limited Web Workers. */
 export const runScript = createWorkerRunner();

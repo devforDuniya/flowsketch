@@ -3,7 +3,7 @@ import { createEmptyDoc } from '../model/doc';
 import { playbackStore } from '../editor/studio/playbackStore';
 import { finishTidyUp } from '../editor/studio/tidyUp';
 import { documentStore } from '../store/documentStore';
-import { widgetRuntime } from '../widgets/instance';
+import { flowTimeline, widgetRuntime } from '../widgets/instance';
 import { uiStore } from '../store/uiStore';
 import { viewportStore } from '../store/viewportStore';
 
@@ -11,6 +11,7 @@ import { viewportStore } from '../store/viewportStore';
 export function resetStores(): void {
   finishTidyUp();
   widgetRuntime.reset();
+  flowTimeline.reset();
   playbackStore.getState().stop();
   documentStore.getState().loadDocument(createEmptyDoc());
   viewportStore.setState({ viewport: IDENTITY_VIEWPORT, canvasSize: { width: 800, height: 600 } });

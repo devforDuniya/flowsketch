@@ -1,10 +1,11 @@
 import { FLOW_COLOR, FLOW_GLOW } from '../model/palette';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { arcLengthTable, pointAtFraction } from '../geometry/arcLength';
 import { easeInOutCubic, prefersReducedMotion } from '../lib/animate';
 import { edgeGeometry } from '../model/doc';
 import { useDocumentStore } from '../store/documentStore';
 import { widgetRuntime } from './instance';
+import { useTimeline } from './timelineHooks';
 import { PULSE_MS, useRuntime } from './runtime';
 import { ValueBadge } from './ValueBadge';
 
@@ -15,7 +16,13 @@ import { ValueBadge } from './ValueBadge';
  * With reduced motion, nothing moves: the wire's value badge still updates.
  */
 export const DataPulses = memo(function DataPulses() {
-  const pulses = useRuntime(widgetRuntime, (s) => s.pulses);
+  const livePulses = useRuntime(widgetRuntime, (s) => s.pulses);
+  // Values replayed from the flow timeline travel the same way.
+  const replayPulses = useTimeline((s) => s.pulses);
+  const pulses = useMemo(
+    () => (replayPulses.length === 0 ? livePulses : [...livePulses, ...replayPulses]),
+    [livePulses, replayPulses],
+  );
   const doc = useDocumentStore((s) => s.doc);
   const [now, setNow] = useState(() => performance.now());
   const [reduced] = useState(prefersReducedMotion);

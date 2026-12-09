@@ -3,6 +3,7 @@ import type { DiagramNode } from '../model/types';
 import { widgetRuntime } from './instance';
 import { previewValue } from './protocol';
 import { useRuntime } from './runtime';
+import { useHistoryEvent, useShownOutput, useTimeline } from './timelineHooks';
 import { ScriptBody } from './ScriptBody';
 import { WIDGET_META, type WidgetSpec } from './types';
 import { WidgetFrame } from './WidgetFrame';
@@ -32,8 +33,9 @@ export const WidgetCard = memo(function WidgetCard({
   selected: boolean;
 }) {
   const meta = WIDGET_META[spec.type];
-  const hasOutput = useRuntime(widgetRuntime, (s) => s.outputs.has(node.id));
-  const output = useRuntime(widgetRuntime, (s) => s.outputs.get(node.id));
+  const { has: hasOutput, value: output } = useShownOutput(node.id);
+  const inHistory = useTimeline((s) => s.cursor !== null);
+  const sentNow = useHistoryEvent()?.sourceId === node.id;
   const error = useRuntime(widgetRuntime, (s) => s.errors.get(node.id));
   const busy = useRuntime(widgetRuntime, (s) => s.busy.has(node.id));
   const receivedAt = useRuntime(widgetRuntime, (s) => s.receivedAt.get(node.id));
@@ -44,6 +46,7 @@ export const WidgetCard = memo(function WidgetCard({
         data-widget-type={spec.type}
         data-busy={busy || undefined}
         data-error={error ? true : undefined}
+        data-sent={sentNow || undefined}
         className={[
           'fs-widget relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white/95 shadow-xl shadow-ink-900/10 backdrop-blur',
           'dark:bg-ink-900/95 dark:shadow-black/40',
@@ -52,7 +55,7 @@ export const WidgetCard = memo(function WidgetCard({
             : selected
               ? 'border-ember-500'
               : 'border-ink-200 dark:border-white/10',
-          selected ? 'ring-2 ring-ember-500/40' : '',
+          sentNow ? 'ring-4 ring-lagoon-400/60' : selected ? 'ring-2 ring-ember-500/40' : '',
         ].join(' ')}
       >
         {/* Re-keyed on each arrival so the glow animation restarts. */}
@@ -89,6 +92,23 @@ export const WidgetCard = memo(function WidgetCard({
               spec={spec}
               title={`${node.label} (${meta.name} widget)`}
             />
+          )}
+          {inHistory && (
+            // History view: the app inside keeps its live state (an iframe
+            // can't be rewound), so dim it and say what the wires held then.
+            <div
+              data-testid="widget-history"
+              className="pointer-events-none absolute inset-0 grid place-items-center bg-ink-50/80 dark:bg-ink-950/80"
+            >
+              <span className="rounded-full border border-lagoon-500/40 bg-white px-3 py-1 text-xs font-medium text-ink-700 shadow-sm dark:bg-ink-900 dark:text-ink-200">
+                {meta.emits ? 'output then: ' : 'app shows its live state'}
+                {meta.emits && (
+                  <span className="font-mono font-semibold text-lagoon-700 dark:text-lagoon-300">
+                    {hasOutput ? previewValue(output, 18) : 'none yet'}
+                  </span>
+                )}
+              </span>
+            </div>
           )}
           {!selected && (
             <div

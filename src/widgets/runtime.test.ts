@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DiagramDoc, DiagramNode } from '../model/types';
-import { createWidgetRuntime, MAX_EMITS_PER_SECOND } from './runtime';
+import { createWidgetRuntime, MAX_EMITS_PER_SECOND, MAX_FLOW_EVENTS } from './runtime';
 import type { WidgetType } from './types';
 
 function widget(id: string, type: WidgetType, label = id): DiagramNode {
@@ -204,5 +204,76 @@ describe('widget runtime', () => {
     runtime.setError('s', null);
     expect(runtime.store.getState().busy.size).toBe(0);
     expect(runtime.store.getState().errors.size).toBe(0);
+  });
+
+  describe('flow timeline', () => {
+    it('records each value sent: who sent it, when, and which wires carried it', () => {
+      const { runtime, advance } = setup(
+        [
+          widget('calc', 'calculator', 'Calculator'),
+          widget('show', 'display'),
+          widget('n', 'number'),
+        ],
+        [
+          ['calc', 'show'],
+          ['n', 'calc'],
+        ],
+      );
+      runtime.emit('calc', 42);
+      advance(250);
+      runtime.emit('n', 7);
+      const events = runtime.store.getState().events;
+      expect(events).toHaveLength(2);
+      expect(events[0]).toMatchObject({
+        sourceId: 'calc',
+        sourceLabel: 'Calculator',
+        value: 42,
+        at: 1000,
+        edgeIds: ['w0'],
+      });
+      expect(events[1]).toMatchObject({ sourceId: 'n', value: 7, at: 1250, edgeIds: ['w1'] });
+      const [a, b] = events.map((e) => e.seq);
+      expect(b).toBe((a ?? 0) + 1);
+    });
+
+    it('does not record values that did not go anywhere: repeats and invalid output', () => {
+      const { runtime } = setup([widget('calc', 'calculator')], []);
+      runtime.emit('calc', 1);
+      runtime.emit('calc', 1);
+      runtime.emit('calc', () => 1 as never);
+      expect(runtime.store.getState().events.map((e) => e.value)).toEqual([1]);
+    });
+
+    it('keeps the label a widget had when it sent the value', () => {
+      const { runtime, setDoc, doc } = setup([widget('calc', 'calculator', 'Before')], []);
+      runtime.emit('calc', 1);
+      const current = doc();
+      setDoc({ ...current, nodes: { calc: widget('calc', 'calculator', 'After') } });
+      runtime.emit('calc', 2);
+      expect(runtime.store.getState().events.map((e) => e.sourceLabel)).toEqual([
+        'Before',
+        'After',
+      ]);
+    });
+
+    it(`keeps only the latest ${MAX_FLOW_EVENTS} values`, () => {
+      const { runtime, advance } = setup([widget('calc', 'calculator')], []);
+      for (let i = 0; i < MAX_FLOW_EVENTS + 5; i++) {
+        advance(20); // stays under the runaway limit
+        runtime.emit('calc', i);
+      }
+      const events = runtime.store.getState().events;
+      expect(events).toHaveLength(MAX_FLOW_EVENTS);
+      expect(events[0]?.value).toBe(5);
+      expect(events.at(-1)?.value).toBe(MAX_FLOW_EVENTS + 4);
+    });
+
+    it('clearHistory forgets the timeline but keeps live outputs', () => {
+      const { runtime } = setup([widget('calc', 'calculator')], []);
+      runtime.emit('calc', 3);
+      runtime.clearHistory();
+      expect(runtime.store.getState().events).toEqual([]);
+      expect(runtime.store.getState().outputs.get('calc')).toBe(3);
+    });
   });
 });

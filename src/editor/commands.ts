@@ -5,6 +5,7 @@ import type { Id } from '../model/types';
 import { documentStore } from '../store/documentStore';
 import { uiStore } from '../store/uiStore';
 import { viewportStore } from '../store/viewportStore';
+import { flowTimeline } from '../widgets/instance';
 import { playbackStore } from './studio/playbackStore';
 
 /**
@@ -97,6 +98,8 @@ export function clearCanvas(): boolean {
   const { doc, transactionBase } = documentStore.getState();
   if (doc.nodeOrder.length === 0 || transactionBase) return false;
   playbackStore.getState().stop();
+  // The timeline's values belong to widgets that are about to go.
+  flowTimeline.clear();
   documentStore.getState().replaceDocument(createEmptyDoc());
   uiStore.getState().clearSelection();
   return true;

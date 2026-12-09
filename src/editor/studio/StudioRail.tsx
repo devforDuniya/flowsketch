@@ -3,6 +3,8 @@ import { uiStore } from '../../store/uiStore';
 import { addNodeAtCenter } from '../commands';
 import { AddNodeIcon } from '../ui/icons';
 import { WidgetMenu } from '../../widgets/WidgetMenu';
+import { flowTimeline } from '../../widgets/instance';
+import { useTimeline } from '../../widgets/timelineHooks';
 import { GLASS_SURFACE } from '../ui/glass';
 import { ToolbarButton } from '../ui/ToolbarButton';
 import { togglePlayback, usePlaybackStore } from './playbackStore';
@@ -39,6 +41,13 @@ const TidyIcon = () => (
   </svg>
 );
 
+const TimelineIcon = () => (
+  <svg {...iconProps}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5M12 7v5l3 2" />
+  </svg>
+);
+
 const PlayIcon = () => (
   <svg {...iconProps}>
     <path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none" />
@@ -60,6 +69,7 @@ export function StudioRail() {
   const playing = usePlaybackStore((s) => s.schedule !== null);
   const hasNodes = useDocumentStore((s) => s.doc.nodeOrder.length > 0);
   const hasEdges = useDocumentStore((s) => Object.keys(s.doc.edges).length > 0);
+  const timelineOpen = useTimeline((s) => s.open);
   return (
     <div className="pointer-events-none flex justify-center sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2">
       <div
@@ -103,6 +113,16 @@ export function StudioRail() {
           onClick={togglePlayback}
         >
           {playing ? <StopIcon /> : <PlayIcon />}
+        </ToolbarButton>
+        <ToolbarButton
+          label="Flow timeline"
+          shortcut="H"
+          pressed={timelineOpen}
+          onClick={() => {
+            flowTimeline.setOpen(!timelineOpen);
+          }}
+        >
+          <TimelineIcon />
         </ToolbarButton>
       </div>
       <p aria-live="polite" className="sr-only">
