@@ -27,6 +27,7 @@ export function shortcutGroups(mod = modKeyLabel()): ShortcutGroup[] {
         { action: 'Tidy up (left to right)', keys: [['L']] },
         { action: 'Tidy up (top to bottom)', keys: [['Shift', 'L']] },
         { action: 'Play / stop flow', keys: [['P']] },
+        { action: 'Show / hide the flow timeline', keys: [['H']] },
       ],
     },
     {

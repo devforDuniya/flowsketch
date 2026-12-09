@@ -14,6 +14,7 @@ import { PropertiesPanel } from './ui/PropertiesPanel';
 import { SelectionAnnouncer } from './ui/SelectionAnnouncer';
 import { ShortcutsDialog } from './ui/ShortcutsDialog';
 import { Toolbar } from './ui/Toolbar';
+import { TimelineBar } from '../widgets/TimelineBar';
 
 export default function EditorPage() {
   useSpaceToPan();
@@ -36,6 +37,7 @@ export default function EditorPage() {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 px-4 pt-3 sm:contents">
         <Toolbar />
         <StudioRail />
+        <TimelineBar />
       </div>
       <Minimap />
       <PropertiesPanel />

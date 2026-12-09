@@ -14,6 +14,22 @@ export interface Pulse {
 }
 
 export const PULSE_MS = 900;
+/** The flow timeline keeps this many of the most recent values; older ones drop off. */
+export const MAX_FLOW_EVENTS = 500;
+
+/** One value a widget sent, as recorded for the flow timeline. */
+export interface FlowEvent {
+  /** Increases by one per recorded event, across the whole session. */
+  seq: number;
+  /** performance.now() when it was sent. */
+  at: number;
+  sourceId: Id;
+  /** The widget's title when it sent the value (it may be renamed or deleted later). */
+  sourceLabel: string;
+  value: WidgetValue;
+  /** The wires it travelled along. */
+  edgeIds: readonly Id[];
+}
 /** More emissions than this per second from one widget is treated as a runaway loop. */
 export const MAX_EMITS_PER_SECOND = 100;
 
@@ -27,6 +43,8 @@ export interface RuntimeState {
   pulses: readonly Pulse[];
   /** performance.now() of each widget's most recent arrival (drives the "received" glow). */
   receivedAt: ReadonlyMap<Id, number>;
+  /** Every value sent, oldest first, capped at MAX_FLOW_EVENTS: the flow timeline. */
+  events: readonly FlowEvent[];
 }
 
 /** What a widget receives: the latest value, and every connected input by name. */
@@ -62,11 +80,13 @@ export function createWidgetRuntime({ getDoc, now = () => performance.now() }: R
     busy: new Set(),
     pulses: [],
     receivedAt: new Map(),
+    events: [],
   }));
   const receivers = new Map<Id, Receiver>();
   const lastEmitAt = new Map<Id, number>();
   const emitTimes = new Map<Id, number[]>();
   let pulseKey = 0;
+  let eventSeq = 0;
 
   const update = (patch: Partial<RuntimeState>) => {
     store.setState(patch);
@@ -156,8 +176,21 @@ export function createWidgetRuntime({ getDoc, now = () => performance.now() }: R
       const target = doc.nodes[edge.target];
       return target?.widget !== undefined && WIDGET_META[target.widget.type].accepts;
     });
+    const event: FlowEvent = {
+      seq: ++eventSeq,
+      at,
+      sourceId,
+      sourceLabel: source.label.trim() || 'Widget',
+      value,
+      edgeIds: outgoing.map((edge) => edge.id),
+    };
+    const { events } = store.getState();
     update({
       outputs: new Map(outputs).set(sourceId, value),
+      events:
+        events.length >= MAX_FLOW_EVENTS
+          ? [...events.slice(events.length - MAX_FLOW_EVENTS + 1), event]
+          : [...events, event],
       pulses: [
         ...store.getState().pulses.filter((pulse) => at - pulse.at < PULSE_MS),
         ...outgoing.map((edge) => ({ key: ++pulseKey, edgeId: edge.id, value, at })),
@@ -214,6 +247,10 @@ export function createWidgetRuntime({ getDoc, now = () => performance.now() }: R
     setBusy,
     inputsFor,
     documentChanged,
+    /** Forgets the recorded timeline; live outputs stay. */
+    clearHistory() {
+      update({ events: [] });
+    },
     reset() {
       receivers.clear();
       lastEmitAt.clear();
@@ -224,6 +261,7 @@ export function createWidgetRuntime({ getDoc, now = () => performance.now() }: R
         busy: new Set(),
         pulses: [],
         receivedAt: new Map(),
+        events: [],
       });
     },
   };

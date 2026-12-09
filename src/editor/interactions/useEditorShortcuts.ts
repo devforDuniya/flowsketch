@@ -3,6 +3,7 @@ import { isInteractiveControl, isTypingTarget } from '../../lib/isTypingTarget';
 import { uiStore } from '../../store/uiStore';
 import { playbackStore, togglePlayback } from '../studio/playbackStore';
 import { finishTidyUp, tidyUp } from '../studio/tidyUp';
+import { flowTimeline } from '../../widgets/instance';
 import {
   renameSelectedNode,
   deleteSelection,
@@ -37,14 +38,18 @@ export function handleShortcut(event: KeyboardEvent): boolean {
     case 'Backspace':
       return deleteSelection();
     case 'Escape':
-      // First Escape stops a playing flow; the next clears the selection.
+      // First Escape stops a playing flow or a timeline replay; the next clears the selection.
       if (playbackStore.getState().schedule) playbackStore.getState().stop();
+      else if (flowTimeline.store.getState().replaying) flowTimeline.stopReplay();
       else uiStore.getState().clearSelection();
       return true;
     case 'l':
       return tidyUp(event.shiftKey ? 'TB' : 'LR');
     case 'p':
       return togglePlayback();
+    case 'h':
+      flowTimeline.setOpen(!flowTimeline.store.getState().open);
+      return true;
     case 't':
       uiStore.getState().setTemplatesOpen(true);
       return true;
