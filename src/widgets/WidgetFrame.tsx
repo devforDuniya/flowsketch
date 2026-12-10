@@ -25,6 +25,11 @@ const SANDBOX: Record<'builtin' | 'custom' | 'url', string> = {
  * are trusted only if they come from this frame's own window (and, for web
  * pages, from that page's origin), are well-formed protocol messages, and
  * carry sendable values. Inputs wait until the frame says it's ready.
+ *
+ * The handshake is self-healing: on attach the bridge says hello, so a frame
+ * that loaded before we listened says ready again (and re-sends its last
+ * output), and every ready gets the latest input, so a frame that reloads
+ * never sits on "waiting for input" while a value is on its wire.
  */
 export function WidgetFrame({
   nodeId,
@@ -48,7 +53,7 @@ export function WidgetFrame({
     // we still only ever post to this frame's own window.
     const targetOrigin = pageOrigin ?? '*';
     let ready = false;
-    let pending: MessageToWidget | null = null;
+    let latest: Extract<MessageToWidget, { type: 'input' }> | null = null;
     const post = (message: MessageToWidget) => {
       frame.contentWindow?.postMessage(messageToWidget(message), targetOrigin);
     };
@@ -60,18 +65,19 @@ export function WidgetFrame({
       if (message.type === 'ready') {
         ready = true;
         post({ type: 'theme', theme: themeStore.getState().resolved });
-        if (pending) post(pending);
-        pending = null;
-      } else {
+        if (latest) post({ ...latest, again: true });
+      } else if (!message.again || !widgetRuntime.store.getState().outputs.has(nodeId)) {
         widgetRuntime.emit(nodeId, message.value);
       }
     };
     window.addEventListener('message', onMessage);
     const unregister = widgetRuntime.register(nodeId, (value, inputs) => {
-      const message: MessageToWidget = { type: 'input', value, inputs };
+      const message = { type: 'input' as const, value, inputs };
+      latest = message;
       if (ready) post(message);
-      else pending = message;
     });
+    // Third-party pages don't run our SDK, and posting before they load only warns.
+    if (!pageOrigin) post({ type: 'hello' });
     const unsubscribeTheme = themeStore.subscribe((state, previous) => {
       if (ready && state.resolved !== previous.resolved)
         post({ type: 'theme', theme: state.resolved });
