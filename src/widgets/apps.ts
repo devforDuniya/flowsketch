@@ -44,6 +44,8 @@ export const SDK = `(() => {
   const P = ${jsonForScript(PROTOCOL)}, V = ${PROTOCOL_VERSION};
   const listeners = [];
   let latest = null;
+  let lastOutput;
+  let hasOutput = false;
   const send = (message) => parent.postMessage(Object.assign({ protocol: P, version: V }, message), '*');
   const glow = () => {
     const body = document.body;
@@ -55,6 +57,8 @@ export const SDK = `(() => {
   window.flowsketch = {
     emit(value) {
       try { JSON.stringify(value); } catch (error) { console.error('flowsketch.emit: value must be JSON', error); return; }
+      lastOutput = value;
+      hasOutput = true;
       send({ type: 'output', value });
     },
     onInput(listener) {
@@ -68,7 +72,12 @@ export const SDK = `(() => {
     if (event.source !== parent) return;
     const message = event.data;
     if (!message || message.protocol !== P) return;
-    if (message.type === 'input') {
+    if (message.type === 'hello') {
+      send({ type: 'ready' });
+      if (hasOutput) send({ type: 'output', value: lastOutput, again: true });
+    } else if (message.type === 'input') {
+      // A resend of what this widget already shows changes nothing.
+      if (message.again && latest && JSON.stringify([latest.value, latest.inputs]) === JSON.stringify([message.value, message.inputs])) return;
       latest = message;
       glow();
       for (const listener of listeners) {

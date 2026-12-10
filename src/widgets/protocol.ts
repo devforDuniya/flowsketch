@@ -8,16 +8,32 @@ export const PROTOCOL_VERSION = 1;
 export type WidgetValue = unknown;
 export const MAX_VALUE_BYTES = 256 * 1024;
 
-export type MessageFromWidget = { type: 'ready' } | { type: 'output'; value: WidgetValue };
+/**
+ * `again` marks an output the widget re-sends when the editor says hello: the
+ * editor may have missed it (it wasn't listening yet), or may already have it.
+ */
+export type MessageFromWidget =
+  { type: 'ready' } | { type: 'output'; value: WidgetValue; again?: boolean };
 
+/**
+ * `hello` asks an already-loaded widget to say ready (and re-send its last
+ * output), so a handshake can't be lost to timing. An input marked `again`
+ * is a resend the widget may already have.
+ */
 export type MessageToWidget =
-  | { type: 'input'; value: WidgetValue; inputs: Record<string, WidgetValue> }
-  | { type: 'theme'; theme: 'light' | 'dark' };
+  | { type: 'input'; value: WidgetValue; inputs: Record<string, WidgetValue>; again?: boolean }
+  | { type: 'theme'; theme: 'light' | 'dark' }
+  | { type: 'hello' };
 
 const envelope = { protocol: z.literal(PROTOCOL), version: z.literal(PROTOCOL_VERSION) };
 const fromWidgetSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('ready') }),
-  z.object({ ...envelope, type: z.literal('output'), value: z.unknown() }),
+  z.object({
+    ...envelope,
+    type: z.literal('output'),
+    value: z.unknown(),
+    again: z.boolean().optional(),
+  }),
 ]);
 
 /**
@@ -70,7 +86,10 @@ export function parseWidgetMessage(data: unknown): MessageFromWidget | null {
   const result = fromWidgetSchema.safeParse(data);
   if (!result.success) return null;
   if (result.data.type === 'output') {
-    return checkValue(result.data.value).ok ? { type: 'output', value: result.data.value } : null;
+    if (!checkValue(result.data.value).ok) return null;
+    return result.data.again
+      ? { type: 'output', value: result.data.value, again: true }
+      : { type: 'output', value: result.data.value };
   }
   return { type: 'ready' };
 }

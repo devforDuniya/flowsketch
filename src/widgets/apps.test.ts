@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { CUSTOM_CSP, jsonForScript, STRICT_CSP, widgetDocument } from './apps';
+import { describe, expect, it, vi } from 'vitest';
+import { CUSTOM_CSP, jsonForScript, SDK, STRICT_CSP, widgetDocument } from './apps';
+import { PROTOCOL, PROTOCOL_VERSION } from './protocol';
 import { WIDGET_TYPES, type WidgetSpec } from './types';
 
 function documentOf(spec: WidgetSpec): string {
@@ -52,5 +53,59 @@ describe('widgetDocument', () => {
 describe('jsonForScript', () => {
   it('escapes characters that could end an inline script or a JS string', () => {
     expect(jsonForScript('</script>\u2028')).toBe('"\\u003c/script>\\u2028"');
+  });
+});
+
+/** Runs the SDK against a fake parent and returns what it sent and a way to talk to it. */
+function runSdk() {
+  const parent = { postMessage: vi.fn() };
+  let onMessage: (event: { source: unknown; data: unknown }) => void = () => undefined;
+  const win: Record<string, unknown> = {};
+  const document = { body: null, documentElement: { dataset: {} } };
+  // Evaluating the SDK source is the point: it's exactly what runs inside every app iframe.
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
+  new Function('window', 'parent', 'document', 'addEventListener', SDK)(
+    win,
+    parent,
+    document,
+    (_type: string, listener: typeof onMessage) => {
+      onMessage = listener;
+    },
+  );
+  const sdk = win.flowsketch as {
+    emit: (value: unknown) => void;
+    onInput: (fn: (value: unknown) => void) => void;
+  };
+  const sent = () => parent.postMessage.mock.calls.map(([m]) => m as Record<string, unknown>);
+  const receive = (message: Record<string, unknown>) => {
+    onMessage({
+      source: parent,
+      data: { protocol: PROTOCOL, version: PROTOCOL_VERSION, ...message },
+    });
+  };
+  return { sdk, sent, receive };
+}
+
+describe('widget SDK handshake', () => {
+  it('answers hello with ready and its last output, marked as a resend', () => {
+    const { sdk, sent, receive } = runSdk();
+    receive({ type: 'hello' });
+    expect(sent().map((m) => m.type)).toEqual(['ready', 'ready']);
+    sdk.emit(21);
+    receive({ type: 'hello' });
+    expect(sent().slice(-2)).toMatchObject([
+      { type: 'ready' },
+      { type: 'output', value: 21, again: true },
+    ]);
+  });
+
+  it('ignores a resent input it already has, but takes a new one', () => {
+    const { sdk, receive } = runSdk();
+    const seen: unknown[] = [];
+    sdk.onInput((value) => seen.push(value));
+    receive({ type: 'input', value: 42, inputs: { a: 42 }, again: true });
+    receive({ type: 'input', value: 42, inputs: { a: 42 }, again: true });
+    receive({ type: 'input', value: 42, inputs: { a: 42 } });
+    expect(seen).toEqual([42, 42]);
   });
 });
